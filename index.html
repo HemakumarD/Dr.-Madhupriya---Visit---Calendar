@@ -230,6 +230,18 @@ input[type=checkbox]{width:1.3rem;height:1.3rem;min-height:0}
 .fm b{font-size:.95rem}.fm em{color:var(--red);font-style:normal;font-weight:700}
 .fmb{display:block;height:.5rem;border-radius:1rem;background:var(--card);overflow:hidden}.fmb i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),#2e9e5b)}
 .tabs [data-tabbtn=flow]{--c:var(--pur)}
+.tag.mvp{background:light-dark(#ffe6cc,#4a2e12);color:light-dark(#8a4b00,#ffc58a);font-weight:700}
+.tag.mvb{background:light-dark(#d9f0ff,#12324a);color:light-dark(#0b5c8a,#9fd6ff);font-weight:700}
+.mvs{border:0;background:var(--chip);border-radius:.5rem;padding:.1rem .35rem;margin-left:.3rem;cursor:pointer;font-size:.9rem}
+#mvDlg{border:0;border-radius:1rem;padding:1.1rem 1.2rem;max-width:30rem;width:calc(100% - 2rem);background:var(--card);color:var(--ink);box-shadow:0 1rem 3rem #0004;font-family:inherit}
+#mvDlg::backdrop{background:#0006}#mvDlg h2{margin:0 0 .4rem}
+.mvwhat{background:var(--chip);border-radius:.6rem;padding:.5rem .7rem;font-size:.9rem;margin-bottom:.6rem}
+.mvq{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.6rem}.mvq button{flex:1;min-width:5.5rem;border:1px solid var(--line,#d0d7de);background:var(--card);color:var(--ink);border-radius:2rem;padding:.4rem .5rem;font:inherit;font-weight:700;cursor:pointer}
+.mvq button:hover{background:var(--brand);color:#fff;border-color:var(--brand)}
+#mvDlg .f{display:grid;gap:.5rem}#mvDlg .f label{display:grid;gap:.2rem;font-size:.85rem;font-weight:700}#mvDlg .f input{font:inherit;padding:.45rem .55rem;border-radius:.5rem;border:1px solid var(--line,#c9d1d9);background:var(--bg);color:var(--ink)}
+.mvre{display:flex;gap:.4rem;align-items:center;font-size:.85rem;margin:.6rem 0 .2rem}
+.mvnote{font-size:.88rem;font-weight:700;min-height:1.2em;margin:.3rem 0}.mvnote.warn{color:var(--red)}.mvnote.pp{color:#b45f06}.mvnote.pb{color:#0b6fa8}
+#mvDlg .btns{display:flex;justify-content:flex-end;gap:.5rem;margin-top:.6rem}#mvDlg .btns button{font:inherit;font-weight:700;border-radius:2rem;padding:.45rem 1.1rem;cursor:pointer;border:1px solid var(--line,#c9d1d9);background:var(--card);color:var(--ink)}#mvDlg .btns .primary{background:var(--brand);color:#fff;border-color:var(--brand)}#mvDlg .btns .primary:disabled{opacity:.45;cursor:default}
 .fbh{margin:.8rem 0 .4rem;font-size:1rem}
 .fbots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.6rem}
 .fbot{display:flex;gap:.6rem;align-items:flex-start;background:var(--chip);border-radius:.8rem;padding:.55rem .7rem;border-left:4px solid var(--bc)}
@@ -443,6 +455,16 @@ input[type=checkbox]{width:1.3rem;height:1.3rem;min-height:0}
 </section>
 <div class="note">Mock plan for discussion. Use Edit or Delete on any item, + Add visit for new ones, and the AIC OPD dates panel to change dates from the AIC team. Changes save in this browser automatically; use Download CSV to share them.</div>
 <button id="skin" class="fab" title="Switch theme" aria-label="Switch theme"><span class="sw" aria-hidden="true"><i></i><i></i><i></i></span><span id="skinN">Apollo ACC</span></button>
+<dialog id="mvDlg"><form id="mvFrm" method="dialog">
+<h2>Reschedule</h2>
+<div id="mvWhat" class="mvwhat"></div>
+<div class="mvq"><button type="button" data-q="-7">⏪ 1 week</button><button type="button" data-q="-1">◀ 1 day</button><button type="button" data-q="1">1 day ▶</button><button type="button" data-q="7">1 week ⏩</button></div>
+<div class="f"><label>New date<input type="date" id="mvDate" required></label>
+<label>Reason <small>(optional)</small><input id="mvWhy" placeholder="e.g. Doctor in OT, AIC asked to shift" maxlength="120"></label></div>
+<label class="mvre"><input type="checkbox" id="mvRe"> Needs re-confirmation (set status back to <span id="mvReSt">Tentative</span>)</label>
+<div id="mvNote" class="mvnote"></div>
+<div class="btns"><button type="button" id="mvCan" class="ghost">Cancel</button><button type="submit" class="primary" id="mvOk">Move</button></div>
+</form></dialog>
 <dialog id="dlg"><form id="frm" method="dialog">
 <h2 id="dlgT">Edit visit</h2>
 <div class="f">
@@ -546,16 +568,17 @@ function cal(){
   $("cal").innerHTML=h;
 }
 const JO="Hemakumar D, Deepan Kumar R",isJ=e=>/Hemakumar/.test(e.own||"")&&/Deepan/.test(e.own||"");
-const tags=e=>`${isJ(e)?'<span class="tag jt">Joint visit</span>':''}${e.added?'<span class="tag added">Added by you</span>':''}<span class="st ${esc(e.st)}">${esc(e.st)}</span><span class="tag">${esc(e.own)}</span>${e.dr?'<span class="tag drj">With Dr. Madhupriya</span>':""}`;
+const mvTag=e=>{if(!e.moved||e.moved===e.date)return "";const d=new Date(e.moved+"T00:00:00"),lab=`${d.getDate()} ${MS[d.getMonth()]}`;return e.date>e.moved?`<span class="tag mvp" title="${esc(e.why||"")}">⏩ Postponed from ${lab}</span>`:`<span class="tag mvb" title="${esc(e.why||"")}">⏪ Preponed from ${lab}</span>`;};
+const tags=e=>`${mvTag(e)}${isJ(e)?'<span class="tag jt">Joint visit</span>':''}${e.added?'<span class="tag added">Added by you</span>':''}<span class="st ${esc(e.st)}">${esc(e.st)}</span><span class="tag">${esc(e.own)}</span>${e.dr?'<span class="tag drj">With Dr. Madhupriya</span>':""}`;
 function day(){
   const ev=list().filter(e=>e.date===st.sel);
   $("dayT").textContent="Plan for "+fmt(st.sel);
   $("dayS").innerHTML=(ev.length?`${ev.filter(e=>e.st==="Done").length}/${ev.filter(e=>e.type!=="Blocked").length} done · ${ev.length} item${ev.length>1?"s":""}${ev.some(e=>e.dr)?" · Dr. Madhupriya joins":""}`:"Nothing planned")+` · <button class="edit" data-new="${st.sel}">+ Add to this day</button> <button class="edit" data-newjoint="${st.sel}">+ Add joint visit</button>`;
-  const item=e=>`<div class="ev${e.st==="Done"?" isdone":""}"><div class="badge" style="background:${C[e.type]||"var(--gray)"}">${e.st==="Done"?"✓ Done":esc(S[e.type]||e.type)}</div><div><b>${esc(e.act)}</b><div class="meta">${esc(e.slot)} · ${esc(e.loc)}</div><div class="meta">${esc(e.focus)}</div>${tags(e)}<div class="acts2"><button class="chk" data-done="${e.id}" aria-pressed="${e.st==="Done"}"><span class="bx">${e.st==="Done"?"✓":""}</span>${e.st==="Done"?"Completed":"Mark done"}</button><button class="edit jbtn" data-joint="${e.id}" aria-pressed="${isJ(e)}" title="Hemakumar D and Deepan Kumar R go together">${isJ(e)?"Joint ✓":"Make joint"}</button><button class="edit" data-id="${e.id}">Edit</button><button class="edit del2" data-del="${e.id}">Delete</button></div></div></div>`;
+  const item=e=>`<div class="ev${e.st==="Done"?" isdone":""}"><div class="badge" style="background:${C[e.type]||"var(--gray)"}">${e.st==="Done"?"✓ Done":esc(S[e.type]||e.type)}</div><div><b>${esc(e.act)}</b><div class="meta">${esc(e.slot)} · ${esc(e.loc)}</div><div class="meta">${esc(e.focus)}</div>${tags(e)}<div class="acts2"><button class="chk" data-done="${e.id}" aria-pressed="${e.st==="Done"}"><span class="bx">${e.st==="Done"?"✓":""}</span>${e.st==="Done"?"Completed":"Mark done"}</button><button class="edit jbtn" data-joint="${e.id}" aria-pressed="${isJ(e)}" title="Hemakumar D and Deepan Kumar R go together">${isJ(e)?"Joint ✓":"Make joint"}</button><button class="edit mvbtn" data-mv="${e.id}" title="Move to another date">📅 Reschedule</button><button class="edit" data-id="${e.id}">Edit</button><button class="edit del2" data-del="${e.id}">Delete</button></div></div></div>`;
   const blkE=ev.filter(e=>e.type==="Blocked"),wk=ev.filter(e=>e.type!=="Blocked");
   const cols=[["Hemakumar D",wk.filter(e=>/Hemakumar/.test(e.own))],["Deepan Kumar R",wk.filter(e=>/Deepan/.test(e.own))],["Dr. R.G.S. Madhupriya",wk.filter(e=>e.dr)]];
   $("dayL").innerHTML=(blkE.length?`<div class="blkn">${blkE.map(e=>esc(e.act)).join(" · ")}</div>`:"")+`<div class="pcols">${cols.map(([n,L],i)=>`<div class="pcol c${i}"><h3>${esc(n)}<span>${L.length} item${L.length===1?"":"s"}</span></h3>${L.length?L.map(item).join(""):`<div class="empty">No plan this day</div>`}</div>`).join("")}</div>`;
-  if(false)$("dayL").innerHTML=ev.length?ev.map(e=>`<div class="ev${e.st==="Done"?" isdone":""}"><div class="badge" style="background:${C[e.type]||"var(--gray)"}">${e.st==="Done"?"✓ Done":esc(S[e.type]||e.type)}</div><div><b>${esc(e.act)}</b><div class="meta">${esc(e.slot)} · ${esc(e.loc)}</div><div class="meta">${esc(e.focus)}</div>${tags(e)}<div class="acts2">${e.type==="Blocked"?"":`<button class="chk" data-done="${e.id}" aria-pressed="${e.st==="Done"}"><span class="bx">${e.st==="Done"?"✓":""}</span>${e.st==="Done"?"Completed":"Mark done"}</button>`}<button class="edit" data-id="${e.id}">Edit</button><button class="edit del2" data-del="${e.id}">Delete</button></div></div></div>`).join(""):`<div class="empty">Pick a day with dots on the calendar, or add a visit here.</div>`;
+  if(false)$("dayL").innerHTML=ev.length?ev.map(e=>`<div class="ev${e.st==="Done"?" isdone":""}"><div class="badge" style="background:${C[e.type]||"var(--gray)"}">${e.st==="Done"?"✓ Done":esc(S[e.type]||e.type)}</div><div><b>${esc(e.act)}</b><div class="meta">${esc(e.slot)} · ${esc(e.loc)}</div><div class="meta">${esc(e.focus)}</div>${tags(e)}<div class="acts2">${e.type==="Blocked"?"":`<button class="chk" data-done="${e.id}" aria-pressed="${e.st==="Done"}"><span class="bx">${e.st==="Done"?"✓":""}</span>${e.st==="Done"?"Completed":"Mark done"}</button>`}<button class="edit mvbtn" data-mv="${e.id}" title="Move to another date">📅 Reschedule</button><button class="edit" data-id="${e.id}">Edit</button><button class="edit del2" data-del="${e.id}">Delete</button></div></div></div>`).join(""):`<div class="empty">Pick a day with dots on the calendar, or add a visit here.</div>`;
 }
 function up(){
   const ev=list().filter(e=>["CME / Talk","One-on-One Meet","Hospital Session"].includes(e.type));
@@ -568,11 +591,11 @@ function agenda(){
   const work=ev.filter(e=>e.type!=="Blocked"),dn=work.filter(e=>e.st==="Done").length,pc=work.length?Math.round(dn/work.length*100):0;
   $("agT").textContent=`${MN[m-1]} ${y} agenda · ${work.length} items`;
   $("agP").innerHTML=`<span><b style="color:var(--ink)">${dn} of ${work.length}</b> completed</span><span class="pb"><i style="width:${pc}%"></i></span><span>${pc}%</span>`;
-  $("rows").innerHTML=ev.map(e=>`<div class="row${e.st==="Done"?" isdone":""}"><span class="bar" style="background:${e.st==="Done"?"#2e9e5b":(C[e.type]||"var(--gray)")}"></span><span><b>${e.st==="Done"?"✓ ":""}${fmt(e.date)} · ${esc(e.act)}</b><span class="meta">${esc(e.slot)} · ${esc(e.loc)} · ${esc(e.own)} · ${esc(e.st)}${e.dr?" · with doctor":""}${e.added?" · added by you":""}</span><span class="acts2">${e.type==="Blocked"?"":`<button class="chk" data-done="${e.id}" aria-pressed="${e.st==="Done"}"><span class="bx">${e.st==="Done"?"✓":""}</span>${e.st==="Done"?"Completed":"Mark done"}</button>`}<button class="edit" data-id="${e.id}">Edit</button><button class="edit del2" data-del="${e.id}">Delete</button></span></span></div>`).join("")||`<div class="empty">Nothing this month yet.</div>`;
+  $("rows").innerHTML=ev.map(e=>`<div class="row${e.st==="Done"?" isdone":""}"><span class="bar" style="background:${e.st==="Done"?"#2e9e5b":(C[e.type]||"var(--gray)")}"></span><span><b>${e.st==="Done"?"✓ ":""}${fmt(e.date)} · ${esc(e.act)}</b><span class="meta">${esc(e.slot)} · ${esc(e.loc)} · ${esc(e.own)} · ${esc(e.st)}${e.dr?" · with doctor":""}${e.added?" · added by you":""}</span><span class="acts2">${e.type==="Blocked"?"":`<button class="chk" data-done="${e.id}" aria-pressed="${e.st==="Done"}"><span class="bx">${e.st==="Done"?"✓":""}</span>${e.st==="Done"?"Completed":"Mark done"}</button>`}<button class="edit mvbtn" data-mv="${e.id}" title="Move to another date">📅 Reschedule</button><button class="edit" data-id="${e.id}">Edit</button><button class="edit del2" data-del="${e.id}">Delete</button></span></span></div>`).join("")||`<div class="empty">Nothing this month yet.</div>`;
 }
 function aic(){
   const ev=D.filter(e=>e.type==="AIC Visit");
-  $("aicL").innerHTML=ev.map(e=>`<div class="ac ${e.st==="Awaiting AIC"?"wait":e.st==="Confirmed"||e.st==="Done"?"ok":""}"><b>${esc(e.act)}</b><span class="st ${esc(e.st)}">${esc(e.st)}</span><div class="meta">${esc(e.loc)} · ${esc(e.slot)} · ${esc(e.own)}${e.dr?" · with Dr. Madhupriya":""}</div><div class="ctl"><input type="date" value="${esc(e.date)}" data-aicdate="${e.id}" aria-label="Date for ${esc(e.act)}"><select data-aicst="${e.id}" aria-label="Status">${["Awaiting AIC","Tentative","Confirmed","Done"].map(o=>`<option${o===e.st?" selected":""}>${o}</option>`).join("")}</select>${e.type==="Blocked"?"":`<button class="chk" data-done="${e.id}" aria-pressed="${e.st==="Done"}"><span class="bx">${e.st==="Done"?"✓":""}</span>${e.st==="Done"?"Completed":"Mark done"}</button>`}<button class="edit" data-id="${e.id}">Edit</button><button class="edit del2" data-del="${e.id}">Delete</button></div></div>`).join("")||`<div class="empty">No AIC dates yet.</div>`;
+  $("aicL").innerHTML=ev.map(e=>`<div class="ac ${e.st==="Awaiting AIC"?"wait":e.st==="Confirmed"||e.st==="Done"?"ok":""}"><b>${esc(e.act)}</b><span class="st ${esc(e.st)}">${esc(e.st)}</span><div class="meta">${esc(e.loc)} · ${esc(e.slot)} · ${esc(e.own)}${e.dr?" · with Dr. Madhupriya":""}</div><div class="ctl"><input type="date" value="${esc(e.date)}" data-aicdate="${e.id}" aria-label="Date for ${esc(e.act)}"><select data-aicst="${e.id}" aria-label="Status">${["Awaiting AIC","Tentative","Confirmed","Done"].map(o=>`<option${o===e.st?" selected":""}>${o}</option>`).join("")}</select>${e.type==="Blocked"?"":`<button class="chk" data-done="${e.id}" aria-pressed="${e.st==="Done"}"><span class="bx">${e.st==="Done"?"✓":""}</span>${e.st==="Done"?"Completed":"Mark done"}</button>`}<button class="edit mvbtn" data-mv="${e.id}" title="Move to another date">📅 Reschedule</button><button class="edit" data-id="${e.id}">Edit</button><button class="edit del2" data-del="${e.id}">Delete</button></div></div>`).join("")||`<div class="empty">No AIC dates yet.</div>`;
 }
 function snap(){
   const [y,m]=st.ym.split("-").map(Number),mn=MN[m-1],ev=D.filter(e=>ym(e.date)===st.ym&&e.type!=="Blocked"),dn=ev.filter(e=>e.st==="Done"),el=$("snap");
@@ -619,7 +642,7 @@ function plan(){
   let pm="";
   $("planT").textContent=`Plan · ${D.filter(e=>e.type!=="Blocked").length} activities`;
   $("planB").innerHTML=R.map(({e,hol,hname,place,act})=>{const d=new Date(e.date+"T00:00:00"),k=ym(e.date),msb=ps.k==="date"&&k!==pm;pm=k;
-    return `<tr class="${hol?"hol":""}${msb?" mstart":""}${e.date===st.sel?" sel":""}" style="--tc:${hol?"var(--red)":(C[e.type]||"var(--gray)")}" data-pick="${e.date}"><td class="num">${d.getFullYear()}</td><td>${MS[d.getMonth()]}</td><td class="num">${d.getDate()}</td><td>${d.toLocaleDateString("en-GB",{weekday:"long"})}</td><td>${hol?"Holiday":`<span class="pk" style="background:${C[e.type]||"var(--gray)"}"></span>${esc(act)}${isJ(e)?' <span class="tag jt">Joint</span>':""}`}</td><td>${esc(place)}</td><td>${hol?esc(hname):esc(e.own)}</td><td>${hol?"—":`<button class="chk" data-st="${esc(e.st)}" data-done="${e.id}" aria-pressed="${e.st==="Done"}"><span class="bx">${e.st==="Done"?"✓":""}</span>${e.st==="Done"?"Done":esc(e.st)}</button>${late(e)?'<span class="lt">Overdue</span>':""}`}</td></tr>`;}).join("")||`<tr><td colspan="8" class="empty">Nothing matches these filters.</td></tr>`;
+    return `<tr class="${hol?"hol":""}${msb?" mstart":""}${e.date===st.sel?" sel":""}" style="--tc:${hol?"var(--red)":(C[e.type]||"var(--gray)")}" data-pick="${e.date}"><td class="num">${d.getFullYear()}</td><td>${MS[d.getMonth()]}</td><td class="num">${d.getDate()}</td><td>${d.toLocaleDateString("en-GB",{weekday:"long"})}</td><td>${hol?"Holiday":`<span class="pk" style="background:${C[e.type]||"var(--gray)"}"></span>${esc(act)}${isJ(e)?' <span class="tag jt">Joint</span>':""}`}</td><td>${esc(place)}</td><td>${hol?esc(hname):esc(e.own)}</td><td>${hol?"—":`<button class="chk" data-st="${esc(e.st)}" data-done="${e.id}" aria-pressed="${e.st==="Done"}"><span class="bx">${e.st==="Done"?"✓":""}</span>${e.st==="Done"?"Done":esc(e.st)}</button>${late(e)?'<span class="lt">Overdue</span>':""}${e.st!=="Done"?`<button class="mvs" data-mv="${e.id}" title="Prepone or postpone">📅</button>`:""}${mvTag(e)}`}</td></tr>`;}).join("")||`<tr><td colspan="8" class="empty">Nothing matches these filters.</td></tr>`;
 }
 function stat(){
   const W=D.filter(e=>e.type!=="Blocked"),dn=W.filter(e=>e.st==="Done").length,pc=W.length?Math.round(dn/W.length*100):0,lt=W.filter(late).length;
@@ -697,6 +720,27 @@ function flowMap(){
   $("flowMonths").innerHTML=ms.map(k=>{const ev=W.filter(e=>ym(e.date)===k),d=ev.filter(e=>e.st==="Done").length,p=ev.length?Math.round(d/ev.length*100):0,l=ev.filter(e=>late2(e,t)).length;
     return `<div class="fm"><b>${MN[+k.slice(5)-1]} ${k.slice(0,4)}</b><span class="fmb"><i style="width:${p}%"></i></span><span>${d}/${ev.length} done · ${p}%${l?` · <em>${l} overdue</em>`:""}</span></div>`;}).join("");
 }
+/* reschedule */
+let mvE=null;
+const addD=(d,n)=>{const x=new Date(d+"T00:00:00");x.setDate(x.getDate()+n);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`;};
+const fdl=d=>new Date(d+"T00:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+function mvOpen(e){mvE=e;$("mvWhat").innerHTML=`<b>${esc(e.act)}</b><br>${esc(e.loc||"")} · now on <b>${fdl(e.date)}</b> · ${esc(e.own)}`;$("mvDate").value=e.date;$("mvWhy").value="";
+  const re=e.type==="AIC Visit"?"Awaiting AIC":"Tentative";$("mvReSt").textContent=re;$("mvRe").checked=e.st==="Confirmed";$("mvRe").parentElement.hidden=e.st!=="Confirmed";mvChk();$("mvDlg").showModal();}
+function mvChk(){const n=$("mvDate").value,o=mvE?.date,el=$("mvNote");if(!n||!mvE){el.textContent="";return;}
+  const days=Math.round((new Date(n+"T00:00:00")-new Date(o+"T00:00:00"))/864e5),hol=D.find(x=>x.type==="Blocked"&&x.date===n),same=D.filter(x=>x!==mvE&&x.type!=="Blocked"&&x.date===n&&(x.own===mvE.own||(x.dr&&mvE.dr)));
+  let t=days===0?"Pick a new date or use the quick buttons.":days>0?`Postponed by ${days} day${days>1?"s":""} → ${fdl(n)}`:`Preponed by ${-days} day${days<-1?"s":""} → ${fdl(n)}`,c=days>0?"pp":days<0?"pb":"";
+  if(hol){t+=` · ⚠ ${String(hol.act).replace(/\s*[–-]\s*no visits.*/i,"")} (holiday)`;c="warn";}
+  if(same.length){t+=` · ⚠ already booked: ${same.map(x=>x.act).join(", ").slice(0,70)}`;c="warn";}
+  if(n<todayS()&&days!==0){t+=" · ⚠ date is in the past";c="warn";}
+  el.textContent=t;el.className="mvnote "+c;$("mvOk").disabled=days===0;}
+$("mvDate").addEventListener("input",mvChk);
+document.querySelector(".mvq").addEventListener("click",ev=>{const b=ev.target.closest("[data-q]");if(!b)return;$("mvDate").value=addD($("mvDate").value||mvE.date,+b.dataset.q);mvChk();});
+$("mvCan").onclick=()=>$("mvDlg").close();
+$("mvFrm").addEventListener("submit",ev=>{ev.preventDefault();const n=$("mvDate").value;if(!mvE||!n||n===mvE.date)return;
+  if(!mvE.moved)mvE.moved=mvE.date;mvE.date=n;if(mvE.moved===n)delete mvE.moved;mvE.why=$("mvWhy").value.trim();
+  if($("mvRe").checked&&!$("mvRe").parentElement.hidden)mvE.st=mvE.type==="AIC Visit"?"Awaiting AIC":"Tentative";
+  save();st.sel=n;st.ym=ym(n);$("mvDlg").close();all();});
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-mv]");if(!b)return;ev.stopPropagation();ev.preventDefault();const e=D.find(x=>String(x.id)===b.dataset.mv);if(e)mvOpen(e);},true);
 function late2(e,t){return e.type!=="Blocked"&&e.st!=="Done"&&e.date<t;}
 document.addEventListener("click",ev=>{const g=ev.target.closest("[data-flow]");if(!g)return;const [k,i]=g.dataset.flow.split(":");
   pf={m:"all",o:"all",t:k==="field"?"Field Visit":k==="aic"?"AIC Visit":"CME / Talk",s:i==="2"?"done":"pending"};showTab("plan");plan();});
