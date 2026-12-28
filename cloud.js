@@ -47,7 +47,7 @@ css.textContent = `
 .logs .lw{max-height:70vh;overflow:auto;border:1px solid var(--line);border-radius:.6rem;margin-top:.5rem}
 .logs .act{display:inline-block;padding:.05rem .5rem;border-radius:1rem;font-size:.74rem;font-weight:700;color:#fff;background:var(--gray)}
 .logs .act.open{background:var(--blue)}.logs .act.add{background:var(--teal)}.logs .act.edit{background:var(--gold);color:#1d1b2b}
-.logs .act.delete{background:var(--red)}.logs .act.done,.logs .act.undone{background:#2e9e5b}.logs .act.joint{background:var(--pur)}
+.logs .act.delete{background:var(--red)}.logs .act.done,.logs .act.undone{background:#2e9e5b}.logs .act.joint{background:var(--pur)}.logs .act.postpone{background:#e8710a}.logs .act.prepone{background:#0b6fa8}
 .logs .act.import,.logs .act.restore,.logs .act.file-add,.logs .act.file-delete{background:var(--mag)}
 .logs .ch{color:var(--mute);font-size:.78rem}
 .logs .lf{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.4rem}
@@ -188,10 +188,10 @@ if (!cfg || !cfg.apiKey) {
 
 /* ---------- shared plan sync ---------- */
 let me = null, role = null, ready = false, last = new Map(), unsubs = [], started = "";
-const FIELDS = ["id", "date", "slot", "act", "loc", "type", "own", "dr", "focus", "st", "added", "prevSt", "solo"];
+const FIELDS = ["id", "date", "slot", "act", "loc", "type", "own", "dr", "focus", "st", "added", "prevSt", "solo", "moved", "why"];
 const clean = e => { const o = {}; for (const k of FIELDS) if (e[k] !== undefined && e[k] !== null) o[k] = e[k]; o.dr = !!o.dr; return o; };
 const canon = o => JSON.stringify(o, Object.keys(o).sort());
-const LABEL = { date: "Date", slot: "Slot", act: "Activity", loc: "Place", type: "Type", own: "Manager", dr: "Dr. joins", focus: "Focus", st: "Status" };
+const LABEL = { date: "Date", why: "Reason", slot: "Slot", act: "Activity", loc: "Place", type: "Type", own: "Manager", dr: "Dr. joins", focus: "Focus", st: "Status" };
 const changes = (b, a) => {
   if (!b || !a) return "";
   return Object.keys(LABEL).filter(k => String(b[k] ?? "") !== String(a[k] ?? "")).map(k => `${LABEL[k]}: ${b[k] ?? "—"} → ${a[k] ?? "—"}`).join(" · ");
@@ -203,6 +203,7 @@ const kindOf = (b, a) => {
   const diff = Object.keys(LABEL).filter(k => String(b[k] ?? "") !== String(a[k] ?? ""));
   if (diff.length === 1 && diff[0] === "st" && (a.st === "Done" || b.st === "Done")) return a.st === "Done" ? "done" : "undone";
   if (diff.includes("own") && isJ(a) !== isJ(b)) return "joint";
+  if (diff.includes("date") && diff.every(k => ["date", "why", "st"].includes(k))) return a.date > b.date ? "postpone" : "prepone";
   return "edit";
 };
 function log(action, id, before, after) {
@@ -327,7 +328,7 @@ function logsUI() {
   }, err => { $("logB").innerHTML = `<tr><td colspan="5">Couldn't load the log (${esc(err.code || "error")}).</td></tr>`; }));
 }
 const when = l => l.t?.toDate ? l.t.toDate().toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "just now";
-const WHAT = { open: "Opened app", add: "Added", edit: "Edited", delete: "Deleted", done: "Marked done", undone: "Un-marked done", joint: "Joint change", import: "Loaded plan", restore: "Restored", "file-add": "Attached file", "file-delete": "Removed file" };
+const WHAT = { open: "Opened app", add: "Added", edit: "Edited", delete: "Deleted", done: "Marked done", undone: "Un-marked done", joint: "Joint change", postpone: "Postponed", prepone: "Preponed", import: "Loaded plan", restore: "Restored", "file-add": "Attached file", "file-delete": "Removed file" };
 function drawLogs() {
   const L = logRows.filter(l => logFilter === "all" || (logFilter === "open" ? l.action === "open" : l.action !== "open"));
   const tc = $("tc-logs"); if (tc) tc.textContent = logRows.filter(l => l.action !== "open").length;
