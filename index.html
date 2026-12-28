@@ -362,6 +362,7 @@ input[type=checkbox]{width:1.3rem;height:1.3rem;min-height:0}
 .pcol .ev:first-of-type{border-top:0}
 .pcol .badge{width:2.4rem;height:2.4rem;font-size:.6rem;border-radius:.6rem}
 .pcol .empty{padding:.4rem 0;font-size:.85rem}
+.evx{color:var(--mag)!important;font-weight:700}
 .blkn{color:var(--red);font-size:.9rem;margin-bottom:.5rem;display:flex;flex-wrap:wrap;gap:.4rem}
 .blkn button{all:unset;cursor:pointer;background:light-dark(#fde0e0,#4d1f1f);color:var(--red);font-weight:700;border-radius:1rem;padding:.2rem .7rem}.blkn button:hover{outline:2px solid var(--red)}
 .blkn button.lvp{background:light-dark(#efe4ff,#33244d);color:var(--pur)}.blkn button.lvp:hover{outline-color:var(--pur)}
@@ -441,12 +442,7 @@ input[type=checkbox]{width:1.3rem;height:1.3rem;min-height:0}
 <section class="card flowsec" data-tab="flow">
   <h2 style="margin:0">Process map</h2>
   <div class="hint" style="margin:.1rem 0 .4rem">Every activity travels left to right: planned → confirmed → done. <span id="flowWho"></span></div>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-    <radialGradient id="gbW" cx="38%" cy="28%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#eef2f6"/><stop offset="1" stop-color="#b9c3cf"/></radialGradient>
-    <linearGradient id="gbV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3344"/><stop offset="1" stop-color="#05080d"/></linearGradient>
-    <filter id="gbG" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="1.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <filter id="gbS" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#0b1a2b" flood-opacity=".35"/></filter>
-  </defs></svg>
+
   <div class="fstats" id="flowStats"></div>
   <div class="fact"><div class="facth"><h3>Needs action</h3><span class="hint" id="factN"></span></div><div id="flowAct"></div></div>
   <div class="flow-w"><div id="flowSvg"></div></div>
@@ -483,6 +479,12 @@ input[type=checkbox]{width:1.3rem;height:1.3rem;min-height:0}
 </section>
 <div class="note">Mock plan for discussion. Use Edit or Delete on any item, + Add visit for new ones, and the AIC OPD dates panel to change dates from the AIC team. Changes save in this browser automatically; use Download CSV to share them.</div>
 <button id="skin" class="fab" title="Switch theme" aria-label="Switch theme"><span class="sw" aria-hidden="true"><i></i><i></i><i></i></span><span id="skinN">Apollo ACC</span></button>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <radialGradient id="gbW" cx="38%" cy="28%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#eef2f6"/><stop offset="1" stop-color="#b9c3cf"/></radialGradient>
+    <linearGradient id="gbV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3344"/><stop offset="1" stop-color="#05080d"/></linearGradient>
+    <filter id="gbG" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="1.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="gbS" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#0b1a2b" flood-opacity=".35"/></filter>
+  </defs></svg>
 <dialog id="mvDlg"><form id="mvFrm" method="dialog">
 <h2>Reschedule</h2>
 <div id="mvWhat" class="mvwhat"></div>
@@ -561,7 +563,7 @@ D.forEach((e,i)=>{e.id??=i+1;e.added??=e.id>SEED.length;if(/Deepan Kumar J/.test
 try{if(!localStorage.getItem("madhupriya-cal-mig2")){D.forEach(e=>{if(e.type==="AIC Visit"&&e.dr&&e.st==="Tentative")e.st="Awaiting AIC"});localStorage.setItem("madhupriya-cal-mig2","1")}}catch(e){}
 try{if(!localStorage.getItem("madhupriya-cal-plan5")){D=SEED.map((e,i)=>({...e,id:i+1,added:false}));localStorage.setItem("madhupriya-cal-plan5","1")}}catch(e){}
 let nid=Math.max(0,...D.map(e=>e.id))+1;
-window.__SEED=SEED.map((e,i)=>({...e,id:i+1,added:false}));window.__setD=a=>{D=a;nid=Math.max(0,...D.map(e=>+e.id||0))+1;all();};
+window.__all=()=>{try{all()}catch(e){}};window.__ev=id=>D.find(x=>String(x.id)===String(id));window.__SEED=SEED.map((e,i)=>({...e,id:i+1,added:false}));window.__setD=a=>{D=a;nid=Math.max(0,...D.map(e=>+e.id||0))+1;all();};
 const save=()=>{D.sort((a,b)=>a.date.localeCompare(b.date)||order(a.slot)-order(b.slot));try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}window.__sync&&window.__sync(D);};
 const order=s=>["Full day","Morning","Afternoon","Evening","—"].indexOf(s);
 const MS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -610,12 +612,12 @@ function day(){
   const ev=list().filter(e=>e.date===st.sel);
   $("dayT").textContent="Plan for "+fmt(st.sel);
   $("dayS").innerHTML=(ev.length?`${ev.filter(e=>e.st==="Done").length}/${ev.filter(e=>e.type!=="Blocked").length} done · ${ev.length} item${ev.length>1?"s":""}${ev.some(e=>e.dr)?" · Dr. Madhupriya joins":""}`:"Nothing planned")+` · <button class="edit" data-new="${st.sel}">+ Add to this day</button> <button class="edit" data-newjoint="${st.sel}">+ Add joint visit</button>`;
-  const item=e=>`<div class="ev${e.st==="Done"?" isdone":""}"><div class="badge" style="background:${C[e.type]||"var(--gray)"}">${e.st==="Done"?"✓ Done":esc(S[e.type]||e.type)}</div><div><b>${esc(e.act)}</b><div class="meta">${esc(e.slot)} · ${esc(e.loc)}</div><div class="meta">${esc(e.focus)}</div>${tags(e)}<div class="acts2"><button class="chk" data-done="${e.id}" aria-pressed="${e.st==="Done"}"><span class="bx">${e.st==="Done"?"✓":""}</span>${e.st==="Done"?"Completed":"Mark done"}</button><button class="edit jbtn" data-joint="${e.id}" aria-pressed="${isJ(e)}" title="Hemakumar D and Deepan Kumar R go together">${isJ(e)?"Joint ✓":"Make joint"}</button><button class="edit mvbtn" data-mv="${e.id}" title="Move to another date">📅 Reschedule</button><button class="edit" data-id="${e.id}">Edit</button><button class="edit del2" data-del="${e.id}">Delete</button></div></div></div>`;
+  const item=e=>`<div class="ev${e.st==="Done"?" isdone":""}"><div class="badge" style="background:${C[e.type]||"var(--gray)"}">${e.st==="Done"?"✓ Done":esc(S[e.type]||e.type)}</div><div><b>${esc(e.act)}</b><div class="meta">${esc(e.slot)} · ${esc(e.loc)}</div><div class="meta">${esc(e.focus)}</div>${tags(e)}<div class="acts2"><button class="chk" data-done="${e.id}" aria-pressed="${e.st==="Done"}"><span class="bx">${e.st==="Done"?"✓":""}</span>${e.st==="Done"?"Completed":"Mark done"}</button><button class="edit jbtn" data-joint="${e.id}" aria-pressed="${isJ(e)}" title="Hemakumar D and Deepan Kumar R go together">${isJ(e)?"Joint ✓":"Make joint"}</button>${e.type==="AIC Visit"?`<button class="edit evx" data-ptadd="${e.id}" title="Add a patient seen or booked at this OPD">👥 Patients${(window.__ptByEv||{})[e.id]?` (${window.__ptByEv[e.id]})`:""}</button>`:""}${["CME / Talk","Hospital Session","One-on-One Meet"].includes(e.type)?`<button class="edit evx" data-cmeadd="${e.id}" title="Attach a photo of the doctors' attendance list">📷 Attendee list${(window.__fileByEv||{})[e.id]?` (${window.__fileByEv[e.id]})`:""}</button>`:""}<button class="edit mvbtn" data-mv="${e.id}" title="Move to another date">📅 Reschedule</button><button class="edit" data-id="${e.id}">Edit</button><button class="edit del2" data-del="${e.id}">Delete</button></div></div></div>`;
   const blkE=ev.filter(e=>e.type==="Blocked"),wk=ev.filter(e=>e.type!=="Blocked");
   const cols=[["Hemakumar D",wk.filter(e=>/Hemakumar/.test(e.own))],["Deepan Kumar R",wk.filter(e=>/Deepan/.test(e.own))],["Dr. R.G.S. Madhupriya",wk.filter(e=>e.dr)]];
   const onLv=n=>blkE.find(e=>e.leave&&e.leave===n);
   $("dayL").innerHTML=(blkE.length?`<div class="blkn">${blkE.map(e=>`<button class="${e.leave?"lvp":""}" data-id="${e.id}" title="Tap to edit or remove">${e.leave?"🏖 ":"🚫 "}${esc(e.act)}</button>`).join("")}</div>`:"")+`<div class="pcols">${cols.map(([n,L],i)=>`<div class="pcol c${i}"><h3>${esc(n)}<span>${L.length} item${L.length===1?"":"s"}</span></h3>${onLv(n)?`<span class="lvpill">🏖 On leave${onLv(n).why?" · "+esc(onLv(n).why):""}</span>`:""}${L.length?L.map(item).join(""):`<div class="empty">${onLv(n)?"On leave":"No plan this day"}</div>`}</div>`).join("")}</div>`;
-  if(false)$("dayL").innerHTML=ev.length?ev.map(e=>`<div class="ev${e.st==="Done"?" isdone":""}"><div class="badge" style="background:${C[e.type]||"var(--gray)"}">${e.st==="Done"?"✓ Done":esc(S[e.type]||e.type)}</div><div><b>${esc(e.act)}</b><div class="meta">${esc(e.slot)} · ${esc(e.loc)}</div><div class="meta">${esc(e.focus)}</div>${tags(e)}<div class="acts2">${e.type==="Blocked"?"":`<button class="chk" data-done="${e.id}" aria-pressed="${e.st==="Done"}"><span class="bx">${e.st==="Done"?"✓":""}</span>${e.st==="Done"?"Completed":"Mark done"}</button>`}<button class="edit mvbtn" data-mv="${e.id}" title="Move to another date">📅 Reschedule</button><button class="edit" data-id="${e.id}">Edit</button><button class="edit del2" data-del="${e.id}">Delete</button></div></div></div>`).join(""):`<div class="empty">Pick a day with dots on the calendar, or add a visit here.</div>`;
+  if(false)$("dayL").innerHTML=ev.length?ev.map(e=>`<div class="ev${e.st==="Done"?" isdone":""}"><div class="badge" style="background:${C[e.type]||"var(--gray)"}">${e.st==="Done"?"✓ Done":esc(S[e.type]||e.type)}</div><div><b>${esc(e.act)}</b><div class="meta">${esc(e.slot)} · ${esc(e.loc)}</div><div class="meta">${esc(e.focus)}</div>${tags(e)}<div class="acts2">${e.type==="Blocked"?"":`<button class="chk" data-done="${e.id}" aria-pressed="${e.st==="Done"}"><span class="bx">${e.st==="Done"?"✓":""}</span>${e.st==="Done"?"Completed":"Mark done"}</button>`}${e.type==="AIC Visit"?`<button class="edit evx" data-ptadd="${e.id}" title="Add a patient seen or booked at this OPD">👥 Patients${(window.__ptByEv||{})[e.id]?` (${window.__ptByEv[e.id]})`:""}</button>`:""}${["CME / Talk","Hospital Session","One-on-One Meet"].includes(e.type)?`<button class="edit evx" data-cmeadd="${e.id}" title="Attach a photo of the doctors' attendance list">📷 Attendee list${(window.__fileByEv||{})[e.id]?` (${window.__fileByEv[e.id]})`:""}</button>`:""}<button class="edit mvbtn" data-mv="${e.id}" title="Move to another date">📅 Reschedule</button><button class="edit" data-id="${e.id}">Edit</button><button class="edit del2" data-del="${e.id}">Delete</button></div></div></div>`).join(""):`<div class="empty">Pick a day with dots on the calendar, or add a visit here.</div>`;
 }
 function up(){
   const ev=list().filter(e=>["CME / Talk","One-on-One Meet","Hospital Session"].includes(e.type));
@@ -628,11 +630,11 @@ function agenda(){
   const work=ev.filter(e=>e.type!=="Blocked"),dn=work.filter(e=>e.st==="Done").length,pc=work.length?Math.round(dn/work.length*100):0;
   $("agT").textContent=`${MN[m-1]} ${y} agenda · ${work.length} items`;
   $("agP").innerHTML=`<span><b style="color:var(--ink)">${dn} of ${work.length}</b> completed</span><span class="pb"><i style="width:${pc}%"></i></span><span>${pc}%</span>`;
-  $("rows").innerHTML=ev.map(e=>`<div class="row${e.st==="Done"?" isdone":""}"><span class="bar" style="background:${e.st==="Done"?"#2e9e5b":(C[e.type]||"var(--gray)")}"></span><span><b>${e.st==="Done"?"✓ ":""}${fmt(e.date)} · ${esc(e.act)}</b><span class="meta">${esc(e.slot)} · ${esc(e.loc)} · ${esc(e.own)} · ${esc(e.st)}${e.dr?" · with doctor":""}${e.added?" · added by you":""}</span><span class="acts2">${e.type==="Blocked"?"":`<button class="chk" data-done="${e.id}" aria-pressed="${e.st==="Done"}"><span class="bx">${e.st==="Done"?"✓":""}</span>${e.st==="Done"?"Completed":"Mark done"}</button>`}<button class="edit mvbtn" data-mv="${e.id}" title="Move to another date">📅 Reschedule</button><button class="edit" data-id="${e.id}">Edit</button><button class="edit del2" data-del="${e.id}">Delete</button></span></span></div>`).join("")||`<div class="empty">Nothing this month yet.</div>`;
+  $("rows").innerHTML=ev.map(e=>`<div class="row${e.st==="Done"?" isdone":""}"><span class="bar" style="background:${e.st==="Done"?"#2e9e5b":(C[e.type]||"var(--gray)")}"></span><span><b>${e.st==="Done"?"✓ ":""}${fmt(e.date)} · ${esc(e.act)}</b><span class="meta">${esc(e.slot)} · ${esc(e.loc)} · ${esc(e.own)} · ${esc(e.st)}${e.dr?" · with doctor":""}${e.added?" · added by you":""}</span><span class="acts2">${e.type==="Blocked"?"":`<button class="chk" data-done="${e.id}" aria-pressed="${e.st==="Done"}"><span class="bx">${e.st==="Done"?"✓":""}</span>${e.st==="Done"?"Completed":"Mark done"}</button>`}${e.type==="AIC Visit"?`<button class="edit evx" data-ptadd="${e.id}" title="Add a patient seen or booked at this OPD">👥 Patients${(window.__ptByEv||{})[e.id]?` (${window.__ptByEv[e.id]})`:""}</button>`:""}${["CME / Talk","Hospital Session","One-on-One Meet"].includes(e.type)?`<button class="edit evx" data-cmeadd="${e.id}" title="Attach a photo of the doctors' attendance list">📷 Attendee list${(window.__fileByEv||{})[e.id]?` (${window.__fileByEv[e.id]})`:""}</button>`:""}<button class="edit mvbtn" data-mv="${e.id}" title="Move to another date">📅 Reschedule</button><button class="edit" data-id="${e.id}">Edit</button><button class="edit del2" data-del="${e.id}">Delete</button></span></span></div>`).join("")||`<div class="empty">Nothing this month yet.</div>`;
 }
 function aic(){
   const ev=D.filter(e=>e.type==="AIC Visit");
-  $("aicL").innerHTML=ev.map(e=>`<div class="ac ${e.st==="Awaiting AIC"?"wait":e.st==="Confirmed"||e.st==="Done"?"ok":""}"><b>${esc(e.act)}</b><span class="st ${esc(e.st)}">${esc(e.st)}</span><div class="meta">${esc(e.loc)} · ${esc(e.slot)} · ${esc(e.own)}${e.dr?" · with Dr. Madhupriya":""}</div><div class="ctl"><input type="date" value="${esc(e.date)}" data-aicdate="${e.id}" aria-label="Date for ${esc(e.act)}"><select data-aicst="${e.id}" aria-label="Status">${["Awaiting AIC","Tentative","Confirmed","Done"].map(o=>`<option${o===e.st?" selected":""}>${o}</option>`).join("")}</select>${e.type==="Blocked"?"":`<button class="chk" data-done="${e.id}" aria-pressed="${e.st==="Done"}"><span class="bx">${e.st==="Done"?"✓":""}</span>${e.st==="Done"?"Completed":"Mark done"}</button>`}<button class="edit mvbtn" data-mv="${e.id}" title="Move to another date">📅 Reschedule</button><button class="edit" data-id="${e.id}">Edit</button><button class="edit del2" data-del="${e.id}">Delete</button></div></div>`).join("")||`<div class="empty">No AIC dates yet.</div>`;
+  $("aicL").innerHTML=ev.map(e=>`<div class="ac ${e.st==="Awaiting AIC"?"wait":e.st==="Confirmed"||e.st==="Done"?"ok":""}"><b>${esc(e.act)}</b><span class="st ${esc(e.st)}">${esc(e.st)}</span><div class="meta">${esc(e.loc)} · ${esc(e.slot)} · ${esc(e.own)}${e.dr?" · with Dr. Madhupriya":""}</div><div class="ctl"><input type="date" value="${esc(e.date)}" data-aicdate="${e.id}" aria-label="Date for ${esc(e.act)}"><select data-aicst="${e.id}" aria-label="Status">${["Awaiting AIC","Tentative","Confirmed","Done"].map(o=>`<option${o===e.st?" selected":""}>${o}</option>`).join("")}</select>${e.type==="Blocked"?"":`<button class="chk" data-done="${e.id}" aria-pressed="${e.st==="Done"}"><span class="bx">${e.st==="Done"?"✓":""}</span>${e.st==="Done"?"Completed":"Mark done"}</button>`}${e.type==="AIC Visit"?`<button class="edit evx" data-ptadd="${e.id}" title="Add a patient seen or booked at this OPD">👥 Patients${(window.__ptByEv||{})[e.id]?` (${window.__ptByEv[e.id]})`:""}</button>`:""}${["CME / Talk","Hospital Session","One-on-One Meet"].includes(e.type)?`<button class="edit evx" data-cmeadd="${e.id}" title="Attach a photo of the doctors' attendance list">📷 Attendee list${(window.__fileByEv||{})[e.id]?` (${window.__fileByEv[e.id]})`:""}</button>`:""}<button class="edit mvbtn" data-mv="${e.id}" title="Move to another date">📅 Reschedule</button><button class="edit" data-id="${e.id}">Edit</button><button class="edit del2" data-del="${e.id}">Delete</button></div></div>`).join("")||`<div class="empty">No AIC dates yet.</div>`;
 }
 function snap(){
   const [y,m]=st.ym.split("-").map(Number),mn=MN[m-1],ev=D.filter(e=>ym(e.date)===st.ym&&e.type!=="Blocked"),dn=ev.filter(e=>e.st==="Done"),el=$("snap");
@@ -688,7 +690,7 @@ function stat(){
   $("kpis").innerHTML=[["Activities",W.length,`${months().length} months planned`,""],["Completed",pc+"%",`${dn} of ${W.length} done`,pc===100?"ok":""],["Overdue",lt,lt?"past date, not done":"nothing overdue",lt?"warn":"ok"],["AIC dates",A.length,`${aw} awaiting AIC team`,aw?"amb":"ok"],["Doctor days",drd,"with Dr. Madhupriya",""],["Joint visits",jn,"Hemakumar + Deepan",""]].map(([l,v,s,c,sm])=>`<div class="kpi ${c}"><div class="l">${l}</div><div class="v${sm?" sm":""}">${esc(v)}</div><div class="s" title="${esc(s)}">${esc(s)}</div></div>`).join("");
   $("tc-plan").textContent=W.length;$("tc-aic").textContent=aw?`${aw} awaiting`:A.length;
 }
-const TABS=["overview","flow","plan","aic","files","logs"];
+const TABS=["overview","flow","plan","aic","pts","files","logs"];
 function showTab(t){const tb=TABS.includes(t)?t:"overview";document.querySelectorAll("[data-tab]").forEach(s=>s.hidden=s.dataset.tab!==tb);document.querySelectorAll("[data-tabbtn]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tabbtn===tb)));try{localStorage.setItem("madhupriya-cal-tab",tb)}catch(e){}}
 document.addEventListener("click",ev=>{
   const tb=ev.target.closest("[data-tabbtn]");if(tb){showTab(tb.dataset.tabbtn);return;}
@@ -709,43 +711,46 @@ function planOld(){
 document.addEventListener("click",ev=>{const r=ev.target.closest("[data-pick]");if(!r||ev.target.closest("button,select,input,a"))return;st.sel=r.dataset.pick;st.ym=ym(st.sel);showTab("overview");all();document.querySelector(".dayc")?.scrollIntoView({behavior:"smooth",block:"start"});});
 function flowMap(){
   const host=$("flowSvg");if(!host)return;
-  const W=list().filter(e=>e.type!=="Blocked"),t=todayS();
-  const ST=e=>e.st==="Done"?2:e.st==="Confirmed"?1:0;
+  const W=list().filter(e=>e.type!=="Blocked"),t=todayS(),PT=window.__pts||[],PS=window.__ptStage||(()=>"booked");
+  const ST=e=>e.st==="Done"?2:e.st==="Confirmed"?1:0,HY=215;
   const lanes=[
-    {k:"field",name:"Field work",col:"var(--teal)",y:80,f:e=>e.type==="Field Visit"||(e.type==="AIC Visit"&&!e.dr),labs:["Planned","Confirmed","Done"],t:"Field Visit"},
-    {k:"aic",name:"AIC OPDs",col:"var(--blue)",y:200,f:e=>e.type==="AIC Visit"&&e.dr,labs:["Awaiting AIC","Confirmed","OPD held"],t:"AIC Visit"},
-    {k:"cme",name:"CMEs & talks",col:"var(--ora)",y:320,f:e=>["CME / Talk","One-on-One Meet","Hospital Session"].includes(e.type),labs:["Planned","Confirmed","Delivered"],t:"CME / Talk"}
+    {k:"field",name:"Field work",col:"var(--teal)",y:68,f:e=>e.type==="Field Visit"||(e.type==="AIC Visit"&&!e.dr),labs:["Planned","Confirmed","Done"],t:"Field Visit"},
+    {k:"aic",name:"AIC OPDs",col:"var(--blue)",y:163,f:e=>e.type==="AIC Visit"&&e.dr,labs:["Awaiting AIC","Confirmed","OPD held"],t:"AIC Visit"},
+    {k:"cme",name:"CMEs & talks",col:"var(--ora)",y:258,f:e=>["CME / Talk","One-on-One Meet","Hospital Session"].includes(e.type),labs:["Planned","Confirmed","Delivered"],t:"CME / Talk"}
   ];
-  const X=[300,500,700],done=W.filter(e=>e.st==="Done").length,pc=W.length?Math.round(done/W.length*100):0;
-  const path=y=>`M70,200 C125,200 125,${y} 180,${y} L820,${y} C875,${y} 875,200 930,200`;
+  const fdm=d=>{const x=new Date(d+"T00:00:00");return `${x.getDate()} ${MS[x.getMonth()]}`;};
+  lanes.forEach(L=>{L.items=W.filter(L.f);L.stg=ST;L.X=[300,500,700];L.pend=L.items.filter(e=>e.st!=="Done").sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3).map(e=>`${fdm(e.date)} · ${String(e.loc||e.act).replace(/\s*\(.*\)/,"").slice(0,18)}`);});
+  const pIdx={booked:0,op:1,adm:2,dis:2,closed:3},PA=PT.filter(p=>pIdx[PS(p)]!==undefined),conv=PT.filter(p=>(p.ips||[]).length).length,seen=PT.filter(p=>p.opDate).length;
+  lanes.push({k:"pts",name:`Patients OP → IP · ${PT.length}${seen?` · ${Math.round(conv/seen*100)}% converted`:""}`,col:"var(--mag)",y:353,items:PA,stg:p=>pIdx[PS(p)],labs:["OP booked","OP done","Admitted","Billed"],X:[290,450,610,770],
+    pend:PT.filter(p=>PS(p)==="booked"&&p.appt).sort((a,b)=>a.appt.localeCompare(b.appt)).slice(0,3).map(p=>`${p.ini} · OP ${fdm(p.appt)}`)});
+  const done=W.filter(e=>e.st==="Done").length,pc=W.length?Math.round(done/W.length*100):0;
+  const path=y=>`M70,${HY} C125,${HY} 125,${y} 180,${y} L820,${y} C875,${y} 875,${HY} 930,${HY}`;
   const pill=(txt,col,dur,beg,y,dot)=>{const w=Math.round(txt.length*6.6+34);return `<g class="pill"><rect x="${-w/2}" y="-12" width="${w}" height="24" rx="12" style="fill:${col}"/><circle cx="${-w/2+13}" cy="0" r="4" fill="#fff"><animate attributeName="opacity" values="1;.25;1" dur="1.6s" repeatCount="indefinite"/></circle><text x="${-w/2+23}" y="4.5" fill="#fff" font-size="12.5" font-weight="700">${esc(txt)}</text><animateMotion dur="${dur}s" begin="${beg}s" repeatCount="indefinite" path="${path(y)}" keyPoints="0;1" keyTimes="0;1" calcMode="linear"/></g>`;};
   const badge=(x,y,txt,col)=>{const w=Math.round(txt.length*6.4+34);return `<g transform="translate(${x},${y})"><rect x="${-w/2}" y="-12" width="${w}" height="24" rx="12" fill="#1d1b2b"/><circle cx="${-w/2+13}" cy="0" r="4.5" style="fill:${col}"><animate attributeName="opacity" values="1;.2;1" dur="1.4s" repeatCount="indefinite"/></circle><text x="${-w/2+23}" y="4.5" fill="#fff" font-size="12.5" font-weight="700">${esc(txt)}</text></g>`;};
   const bot=(x,y,col,id)=>window.gBot(x,y,col,id,.7);
-  let s=`<svg viewBox="0 0 1000 400" role="img" aria-label="Process map of the visit plan" style="width:100%;height:auto;font-family:Calibri,Carlito,sans-serif">`;
+  let s=`<svg viewBox="0 0 1000 430" role="img" aria-label="Process map of the visit plan and patients" style="width:100%;height:auto;font-family:Calibri,Carlito,sans-serif">`;
   lanes.forEach(L=>{s+=`<path d="${path(L.y)}" fill="none" style="stroke:${L.col}" stroke-width="9" stroke-linecap="round" opacity=".9"/>`;});
-  lanes.forEach((L,li)=>{
-    const up=W.filter(L.f).filter(e=>e.st!=="Done").sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
-    const lab=e=>{const d=new Date(e.date+"T00:00:00");return `${d.getDate()} ${MS[d.getMonth()]} · ${String(e.loc||e.act).replace(/\s*\(.*\)/,"").slice(0,18)}`;};
-    (up.length?up:[{date:"",loc:"all done ✓"}]).forEach((e,i)=>{s+=pill(e.date?lab(e):"all done ✓",L.col,14,-(i*14/3+li*1.7),L.y);});
-  });
+  lanes.forEach((L,li)=>{(L.pend.length?L.pend:[L.k==="pts"?"no OP bookings waiting":"all done ✓"]).forEach((txt,i)=>{s+=pill(txt,L.col,14,-(i*14/3+li*1.7),L.y);});});
   lanes.forEach(L=>{
-    const items=W.filter(L.f),cnt=[0,1,2].map(i=>items.filter(e=>ST(e)===i).length),late=items.filter(e=>late2(e,t)).length;
-    s+=`<text x="190" y="${L.y-22}" font-size="15" font-weight="800" style="fill:${L.col}">${L.name} · ${items.length}</text>`;
-    X.forEach((x,i)=>{s+=`<g class="stn" data-flow="${L.k}:${i}" style="cursor:pointer"><circle cx="${x}" cy="${L.y}" r="19" fill="#fff" style="stroke:${L.col}" stroke-width="6"/><text x="${x}" y="${L.y+5}" text-anchor="middle" font-size="15" font-weight="800" fill="#1d1b2b">${cnt[i]}</text><text x="${x}" y="${L.y+40}" text-anchor="middle" font-size="13" fill="#4b5563">${L.labs[i]}</text></g>`;});
+    const cnt=L.X.map((_,i)=>L.items.filter(e=>L.stg(e)===i).length),late=L.k==="pts"?0:L.items.filter(e=>late2(e,t)).length;
+    s+=`<text x="190" y="${L.y-22}" font-size="15" font-weight="800" style="fill:${L.col}">${esc(L.name)}${L.k==="pts"?"":" · "+L.items.length}</text>`;
+    L.X.forEach((x,i)=>{s+=`<g class="stn" data-flow="${L.k}:${i}" style="cursor:pointer"><circle cx="${x}" cy="${L.y}" r="19" fill="#fff" style="stroke:${L.col}" stroke-width="6"/><text x="${x}" y="${L.y+5}" text-anchor="middle" font-size="15" font-weight="800" fill="#1d1b2b">${cnt[i]}</text><text x="${x}" y="${L.y+40}" text-anchor="middle" font-size="13" fill="#4b5563">${L.labs[i]}</text></g>`;});
     if(L.k==="aic"&&cnt[0])s+=badge(400,L.y-34,`${cnt[0]} awaiting AIC team`,"var(--gold)");
     if(late)s+=badge(600,L.y-34,`${late} overdue – escalate`,"var(--red)");
-    if(L.k!=="aic"&&!late&&cnt[2])s+=badge(600,L.y-34,`${cnt[2]} done`,"#2e9e5b");
+    if(L.k!=="aic"&&L.k!=="pts"&&!late&&cnt[2])s+=badge(600,L.y-34,`${cnt[2]} done`,"#2e9e5b");
+    if(L.k==="pts"){const fu=(window.__ptDue?window.__ptDue():[]).length,nc=PT.filter(p=>["nc","noshow"].includes(PS(p))).length;if(fu)s+=badge(560,L.y-34,`${fu} follow-up${fu>1?"s":""} pending`,"var(--gold)");if(nc)s+=badge(720,L.y-34,`${nc} not converted`,"#8b889a");}
   });
-  s+=`<g><circle cx="70" cy="200" r="30" style="fill:var(--brand)"/><text x="70" y="206" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">${W.length}</text><text x="70" y="250" text-anchor="middle" font-size="14" font-weight="700" fill="#1d1b2b">Plan</text></g>`;
-  s+=`<g><circle cx="930" cy="200" r="30" fill="#2e9e5b"/><text x="930" y="206" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">${pc}%</text><text x="930" y="250" text-anchor="middle" font-size="14" font-weight="700" fill="#1d1b2b">Complete</text></g>`;
-  s+=bot(70,142,"var(--brand)",0)+bot(930,142,"#2e9e5b",4);
-  lanes.forEach((L,i)=>{s+=bot(805,L.y-38,L.col,i+1);});
+  s+=`<g><circle cx="70" cy="${HY}" r="30" style="fill:var(--brand)"/><text x="70" y="${HY+6}" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">${W.length}</text><text x="70" y="${HY+50}" text-anchor="middle" font-size="14" font-weight="700" fill="#1d1b2b">Plan</text></g>`;
+  s+=`<g><circle cx="930" cy="${HY}" r="30" fill="#2e9e5b"/><text x="930" y="${HY+6}" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">${pc}%</text><text x="930" y="${HY+50}" text-anchor="middle" font-size="14" font-weight="700" fill="#1d1b2b">Complete</text></g>`;
+  s+=bot(70,HY-58,"var(--brand)",0)+bot(930,HY-58,"#2e9e5b",4);
+  lanes.forEach((L,i)=>{s+=bot(L.k==="pts"?848:805,L.y-38,L.col,i+1);});
   s+=`</svg>`;host.innerHTML=s;
   flowExtras(W,t,lanes,ST,pc);
   const ms=months();
   $("flowMonths").innerHTML=ms.map(k=>{const ev=W.filter(e=>ym(e.date)===k),d=ev.filter(e=>e.st==="Done").length,p=ev.length?Math.round(d/ev.length*100):0,l=ev.filter(e=>late2(e,t)).length;
     return `<div class="fm"><b>${MN[+k.slice(5)-1]} ${k.slice(0,4)}</b><span class="fmb"><i style="width:${p}%"></i></span><span>${d}/${ev.length} done · ${p}%${l?` · <em>${l} overdue</em>`:""}</span></div>`;}).join("");
 }
+const say2=t=>{const x=document.getElementById("toast");if(x){x.textContent=t;x.hidden=false;setTimeout(()=>x.hidden=true,3500);}};
 /* glossy helper bots */
 window.gBot=(x,y,col,id,k=1)=>{const d=(id*.37).toFixed(2);return `<g transform="translate(${x},${y}) scale(${k})" filter="url(#gbS)"><g><animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="2.6s" begin="${d}s" repeatCount="indefinite"/>
 <line x1="0" y1="-29" x2="0" y2="-36" stroke="#c9d2dc" stroke-width="2.2"/><circle cx="0" cy="-38" r="3.4" style="fill:${col}" filter="url(#gbG)"><animate attributeName="opacity" values="1;.35;1" dur="1.3s" repeatCount="indefinite"/></circle>
@@ -771,13 +776,18 @@ function flowExtras(W,t,lanes,ST,pc){
     else if(n===0)A.push({e,lv:2.5,c:"var(--gold)",why:"Today",b:["done","mv"]});
     else if(e.st==="Awaiting AIC"&&n<=14)A.push({e,lv:2,c:"var(--ora)",why:`AIC not confirmed · ${n} day${n>1?"s":""} to go`,b:["cf","mv"]});
     else if(e.st==="Tentative"&&n<=3)A.push({e,lv:1,c:"var(--blue)",why:`Not confirmed · in ${n} day${n>1?"s":""}`,b:["cf","mv"]});});
+  const PBE=window.__ptByEv||{},FBE=window.__fileByEv||{},signed=!!window.__ptAdd;
+  if(signed)W.filter(e=>e.st==="Done"&&dd(e.date)>=-45).forEach(e=>{
+    if(e.type==="AIC Visit"&&e.dr&&!PBE[e.id])A.push({e,lv:1.5,c:"var(--mag)",why:"OPD held – add the patients seen",b:["pt"]});
+    if(["CME / Talk","Hospital Session"].includes(e.type)&&!FBE[e.id])A.push({e,lv:1.5,c:"var(--mag)",why:"Delivered – upload the attendee list photo",b:["att"]});});
+  (window.__ptDue?window.__ptDue():[]).forEach(d=>A.push({e:{id:d.p.id,act:`Patient ${d.p.ini}${d.p.age?" ("+d.p.age+")":""} · #${d.p.sn}`,date:d.date||t,loc:d.p.city||"",own:`Ref. by ${d.p.refBy||"—"}`},lv:d.lv,c:"var(--mag)",why:d.q,b:["popen"]}));
   A.sort((a,b)=>b.lv-a.lv||a.e.date.localeCompare(b.e.date));
-  const BT={done:e=>`<button class="ok" data-done="${e.id}">✓ Done</button>`,cf:e=>`<button class="cf" data-conf="${e.id}">Confirm</button>`,mv:e=>`<button data-mv="${e.id}">📅 Reschedule</button>`};
-  $("factN").textContent=A.length?`${A.length} item${A.length>1?"s":""} · overdue, today, unconfirmed AIC dates (next 14 days) and unconfirmed visits (next 3 days)`:"";
+  const BT={pt:e=>`<button class="cf" data-ptadd="${e.id}">👥 Add patients</button>`,att:e=>`<button class="cf" data-cmeadd="${e.id}">📷 Upload list</button>`,popen:e=>`<button class="cf" data-ptopen="${e.id}">Update</button>`,done:e=>`<button class="ok" data-done="${e.id}">✓ Done</button>`,cf:e=>`<button class="cf" data-conf="${e.id}">Confirm</button>`,mv:e=>`<button data-mv="${e.id}">📅 Reschedule</button>`};
+  $("factN").textContent=A.length?`${A.length} item${A.length>1?"s":""} · overdue or unconfirmed visits, missing OPD patients / CME lists, and patient follow-ups`:"";
   $("flowAct").innerHTML=A.length?A.slice(0,st.actAll?99:6).map(a=>`<div class="fa" style="--ac:${a.c}"><span class="sv"></span><div class="tx"><b>${esc(a.e.act)}</b><small><span class="why">${a.why}</span>${fd(a.e.date)} · ${esc(String(a.e.loc||"").slice(0,30))} · ${esc(a.e.own)}</small></div><div class="bt">${a.b.map(k=>BT[k](a.e)).join("")}</div></div>`).join("")+(A.length>6?`<div class="fa-more"><button data-actall>${st.actAll?"Show fewer":`Show all ${A.length}`}</button></div>`:""):`<div class="fa-none">✓ All clear – nothing needs action right now.</div>`;
   /* stats */
   const cf=W.filter(e=>e.st==="Confirmed"||e.st==="Done").length,mv=W.filter(e=>e.moved&&e.moved!==e.date),pp=mv.filter(e=>e.date>e.moved).length,wk=P.filter(e=>{const n=dd(e.date);return n>=0&&n<=7;}).length;
-  $("flowStats").innerHTML=[["#2e9e5b",(W.length?Math.round(cf/W.length*100):0)+"%","Confirmed or done"],[A.length?"var(--red)":"#2e9e5b",A.length,"Need action"],["var(--blue)",wk,"Due in next 7 days"],["var(--ora)",mv.length,mv.length?`Rescheduled · ⏩ ${pp} later · ⏪ ${mv.length-pp} earlier`:"Rescheduled"]].map(([c,v,l])=>`<div class="fst" style="--sc:${c}"><b>${v}</b><span>${l}</span></div>`).join("");
+  $("flowStats").innerHTML=[["#2e9e5b",(W.length?Math.round(cf/W.length*100):0)+"%","Confirmed or done"],[A.length?"var(--red)":"#2e9e5b",A.length,"Need action"],["var(--blue)",wk,"Due in next 7 days"],["var(--ora)",mv.length,mv.length?`Rescheduled · ⏩ ${pp} later · ⏪ ${mv.length-pp} earlier`:"Rescheduled"],...(window.__pts?(()=>{const PT=window.__pts,seen=PT.filter(p=>p.opDate).length,cv=PT.filter(p=>(p.ips||[]).length).length,rev=PT.reduce((t,p)=>t+(+p.opAmt||0)+(p.ips||[]).reduce((u,i)=>u+(+i.amt||0),0),0);return [["var(--mag)",seen?Math.round(cv/seen*100)+"%":"–",`OP → IP conversion · ${cv} of ${seen} seen · ₹${rev.toLocaleString("en-IN")}`]];})():[])].map(([c,v,l])=>`<div class="fst" style="--sc:${c}"><b>${v}</b><span>${l}</span></div>`).join("");
   /* helper bots */
   const cnt=f=>W.filter(f),fl=cnt(lanes[0].f),ai=cnt(lanes[1].f),cm=cnt(lanes[2].f),aw=ai.filter(e=>ST(e)===0).length,lt=P.filter(e=>dd(e.date)<0),nx=P.filter(e=>e.date>=t).sort((a,b)=>a.date.localeCompare(b.date))[0];
   const B=[["plan","Planner bot","var(--brand)","Spots the next job and opens that day for you.",nx?`Next: ${fd(nx.date)} · ${String(nx.loc||nx.act).slice(0,20)}`:"Nothing pending"],
@@ -785,14 +795,19 @@ function flowExtras(W,t,lanes,ST,pc){
     ["aic","AIC chaser","var(--blue)","Watches AIC OPD dates waiting for the AIC team.",aw?`${aw} awaiting confirmation`:"All AIC dates confirmed"],
     ["cme","CME bot","var(--ora)","Tracks CMEs and talks until delivered.",`${cm.filter(e=>e.st==="Done").length}/${cm.length} delivered`],
     ["late","Alert bot","var(--red)","Flags anything past its date, not done.",lt.length?`${lt.length} overdue – escalate`:"All clear"],
-    ["done","Progress bot","#2e9e5b","Keeps the overall % live for everyone.",`${pc}% complete`]];
+    ["done","Progress bot","#2e9e5b","Keeps the overall % live for everyone.",`${pc}% complete`],
+    ["pts","Conversion bot","var(--mag)","Follows every OP patient until admitted, discharged and billed.",window.__ptDue?(window.__ptDue().length?`${window.__ptDue().length} follow-up${window.__ptDue().length>1?"s":""} pending`:"All patients up to date"):"Sign in to see patients"]];
   $("flowBots").innerHTML=B.map(([k,n,c,d,v],i)=>`<button class="fbot" data-bgo="${k}" style="--bc:${c}"><svg viewBox="-34 -46 68 84" width="52" height="64" aria-hidden="true">${window.gBot(0,0,c,i)}</svg><span class="wire"></span><b>${n}</b><span>${d}</span><em><i></i>${esc(v)}</em></button>`).join("");
 }
 document.addEventListener("click",ev=>{
+  const pa=ev.target.closest("[data-ptadd]");if(pa){ev.stopPropagation();const e=window.__ev(pa.dataset.ptadd);if(e&&window.__ptAdd)window.__ptAdd({evId:String(e.id),appt:e.date,src:"AIC OPD",city:String(e.loc||"").replace(/\s*\(.*\)/,""),refTo:"Dr. R.G.S. Madhupriya"});else say2("Patient tracker loads after sign-in.");return;}
+  const ca=ev.target.closest("[data-cmeadd]");if(ca){ev.stopPropagation();const e=window.__ev(ca.dataset.cmeadd);if(e&&window.__fileAdd)window.__fileAdd({kind:"attend",title:`Attendees – ${e.act}`,date:e.date,evId:String(e.id)});return;}
+  const po=ev.target.closest("[data-ptopen]");if(po){window.__ptOpen&&window.__ptOpen(po.dataset.ptopen);return;}
   const c=ev.target.closest("[data-conf]");if(c){const e=D.find(x=>String(x.id)===c.dataset.conf);if(e){e.st="Confirmed";save();all();}return;}
   if(ev.target.closest("[data-actall]")){st.actAll=!st.actAll;flowMap();return;}
   const g=ev.target.closest("[data-bgo]");if(!g)return;const k=g.dataset.bgo,base={m:"all",o:"all",t:"all",s:"all"};
   if(k==="aic"){showTab("aic");return;}
+  if(k==="pts"){window.__ptFilter&&window.__ptFilter("due");showTab("pts");return;}
   if(k==="plan"){const t=todayS(),nx=list().filter(e=>e.type!=="Blocked"&&e.st!=="Done"&&e.date>=t).sort((a,b)=>a.date.localeCompare(b.date))[0];if(nx){st.sel=nx.date;st.ym=ym(nx.date);}showTab("overview");all();return;}
   pf={...base,...(k==="field"?{t:"Field Visit",s:"pending"}:k==="cme"?{t:"CME / Talk",s:"pending"}:k==="late"?{s:"late"}:{s:"done"})};showTab("plan");plan();});
 /* reschedule */
@@ -818,6 +833,7 @@ $("mvFrm").addEventListener("submit",ev=>{ev.preventDefault();const n=$("mvDate"
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-mv]");if(!b)return;ev.stopPropagation();ev.preventDefault();const e=D.find(x=>String(x.id)===b.dataset.mv);if(e)mvOpen(e);},true);
 function late2(e,t){return e.type!=="Blocked"&&e.st!=="Done"&&e.date<t;}
 document.addEventListener("click",ev=>{const g=ev.target.closest("[data-flow]");if(!g)return;const [k,i]=g.dataset.flow.split(":");
+  if(k==="pts"){window.__ptFilter&&window.__ptFilter(["booked","op","adm","closed"][+i]);showTab("pts");return;}
   pf={m:"all",o:"all",t:k==="field"?"Field Visit":k==="aic"?"AIC Visit":"CME / Talk",s:i==="2"?"done":"pending"};showTab("plan");plan();});
 
 function addedBtn(){const n=D.filter(e=>e.added).length,b=$("delAdded");b.hidden=!n;if(b.dataset.sure!=="1")b.textContent=`Delete added events (${n})`;}

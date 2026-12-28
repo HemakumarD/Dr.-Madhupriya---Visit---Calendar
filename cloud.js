@@ -48,7 +48,32 @@ css.textContent = `
 .logs .act{display:inline-block;padding:.05rem .5rem;border-radius:1rem;font-size:.74rem;font-weight:700;color:#fff;background:var(--gray)}
 .logs .act.open{background:var(--blue)}.logs .act.add{background:var(--teal)}.logs .act.edit{background:var(--gold);color:#1d1b2b}
 .logs .act.delete{background:var(--red)}.logs .act.done,.logs .act.undone{background:#2e9e5b}.logs .act.joint{background:var(--pur)}.logs .act.postpone{background:#e8710a}.logs .act.prepone{background:#0b6fa8}
-.logs .act.import,.logs .act.restore,.logs .act.file-add,.logs .act.file-delete{background:var(--mag)}
+.logs .act.import,.logs .act.restore,.logs .act.file-add,.logs .act.file-delete,.logs .act.pt-add,.logs .act.pt-update,.logs .act.pt-delete{background:var(--mag)}
+#fbPts .pth{display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap;align-items:center}
+#fbPts .pst{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.55rem;margin:.6rem 0}
+#fbPts .pst div{background:var(--chip);border-radius:.8rem;padding:.5rem .75rem;border-top:3px solid var(--sc)}#fbPts .pst b{display:block;font-size:1.4rem;color:var(--sc);line-height:1.1}#fbPts .pst span{font-size:.78rem;color:var(--mute)}
+#fbPts .cbot{display:grid;grid-template-columns:auto 1fr;gap:.8rem;align-items:start;border-radius:1rem;padding:.8rem;background:radial-gradient(120% 140% at 10% 0%,#3a1d40 0%,#1a1126 55%,#100b18 100%);color:#f3e9f7;margin-bottom:.8rem;box-shadow:inset 0 0 0 1px #ffffff14}
+#fbPts .cbot h3{margin:0 0 .15rem;color:#fff;font-size:1.02rem}#fbPts .cbot .sub{font-size:.8rem;color:#c9b3d4;margin-bottom:.4rem}
+#fbPts .fu{display:grid;grid-template-columns:1fr auto;gap:.5rem;align-items:center;padding:.45rem .6rem;border-radius:.7rem;background:#ffffff0d;border:1px solid #ffffff1a;margin-top:.35rem}
+#fbPts .fu b{color:#fff}#fbPts .fu small{display:block;color:#d8c4e2;font-size:.8rem}#fbPts .fu .q{color:#ffc6ec;font-weight:700}
+#fbPts .fu .bt{display:flex;gap:.3rem;flex-wrap:wrap;justify-content:flex-end}#fbPts .fu button{font:inherit;font-size:.8rem;font-weight:700;border-radius:2rem;padding:.28rem .7rem;cursor:pointer;border:1px solid #ffffff40;background:#ffffff14;color:#fff}
+#fbPts .fu button.y{background:#2e9e5b;border-color:#2e9e5b}#fbPts .fu button.p{background:var(--mag);border-color:var(--mag)}
+#fbPts .pf{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin:.4rem 0}#fbPts .pf input{font:inherit;padding:.35rem .6rem;border:1px solid var(--line);border-radius:2rem;background:var(--chip);color:inherit;min-width:12rem}
+#fbPts .tw{overflow:auto;border:1px solid var(--line);border-radius:.7rem;max-height:70vh}
+#fbPts table{width:100%;border-collapse:collapse;font-size:.85rem}#fbPts th{position:sticky;top:0;background:var(--mag);color:#fff;text-align:start;padding:.4rem .5rem;white-space:nowrap}
+#fbPts td{padding:.38rem .5rem;border-top:1px solid var(--line);vertical-align:top}#fbPts tr.ip td{background:color-mix(in srgb,var(--mag) 6%,transparent)}#fbPts tr.tot td{font-weight:800;background:var(--chip)}
+#fbPts .sg{display:inline-block;font-size:.74rem;font-weight:700;border-radius:1rem;padding:.08rem .5rem;color:#fff;background:var(--gray);white-space:nowrap}
+#fbPts .sg.booked{background:var(--blue)}#fbPts .sg.op{background:var(--gold);color:#1d1b2b}#fbPts .sg.adm{background:var(--ora)}#fbPts .sg.dis{background:var(--pur)}#fbPts .sg.closed{background:#2e9e5b}#fbPts .sg.nc,#fbPts .sg.noshow{background:#8b889a}
+#fbPts .num{text-align:end;white-space:nowrap}
+#ptDlg{position:fixed;inset:0;z-index:96;background:#000a;display:grid;place-items:center;padding:1rem}#ptDlg[hidden]{display:none}
+#ptDlg .pb{background:var(--card);color:var(--ink);border-radius:1rem;padding:1rem 1.1rem;width:min(44rem,100%);max-height:92vh;overflow:auto}
+#ptDlg h2{margin:0 0 .2rem}#ptDlg h4{margin:.8rem 0 .3rem;font-size:.9rem;color:var(--mag)}
+#ptDlg .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.5rem}
+#ptDlg label{display:grid;gap:.2rem;font-size:.78rem;font-weight:700}#ptDlg input,#ptDlg select,#ptDlg textarea{font:inherit;font-weight:400;padding:.42rem .55rem;border:1px solid var(--line);border-radius:.55rem;background:var(--chip);color:inherit}
+#ptDlg .pv{font-size:.8rem;background:color-mix(in srgb,var(--mag) 10%,var(--card));border-radius:.6rem;padding:.4rem .6rem;margin:.3rem 0}
+#ptDlg .ipr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:.4rem;align-items:end;margin-bottom:.35rem}#ptDlg .ipr button{border:0;background:none;color:var(--red);font-size:1.1rem;cursor:pointer}
+#ptDlg .ck{display:flex;gap:.4rem;align-items:center;font-weight:700;font-size:.85rem}
+#ptDlg .acts3{display:flex;gap:.5rem;justify-content:flex-end;flex-wrap:wrap;margin-top:.8rem}#ptDlg .msg{color:var(--red);font-size:.85rem;min-height:1.1rem;margin-top:.4rem}
 .logs .ch{color:var(--mute);font-size:.78rem}
 .logs .lf{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.4rem}
 
@@ -221,6 +246,7 @@ function stop() {
   document.body.classList.remove("role-admin", "role-editor", "role-viewer");
   document.querySelector(".who")?.remove(); $("signOutB")?.remove(); $("chPwB")?.remove(); $("impBar")?.remove();
   document.querySelector('[data-tabbtn="logs"]')?.remove(); document.querySelector('[data-tab="logs"]')?.remove(); $("fbFiles")?.remove(); $("fileDlg")?.remove();
+  document.querySelector('[data-tabbtn="pts"]')?.remove(); $("fbPts")?.remove(); $("ptDlg")?.remove(); window.__pts = null; window.__ptAdd = null; window.__ptByEv = {}; try { pts = []; } catch (e) {}
 }
 
 function start(user) {
@@ -255,6 +281,7 @@ function start(user) {
 
   if (role === "admin") logsUI();
   filesUI();
+  ptsUI();
 }
 
 window.__sync = D => {
@@ -328,7 +355,7 @@ function logsUI() {
   }, err => { $("logB").innerHTML = `<tr><td colspan="5">Couldn't load the log (${esc(err.code || "error")}).</td></tr>`; }));
 }
 const when = l => l.t?.toDate ? l.t.toDate().toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "just now";
-const WHAT = { open: "Opened app", add: "Added", edit: "Edited", delete: "Deleted", done: "Marked done", undone: "Un-marked done", joint: "Joint change", postpone: "Postponed", prepone: "Preponed", import: "Loaded plan", restore: "Restored", "file-add": "Attached file", "file-delete": "Removed file" };
+const WHAT = { open: "Opened app", add: "Added", edit: "Edited", delete: "Deleted", done: "Marked done", undone: "Un-marked done", joint: "Joint change", postpone: "Postponed", prepone: "Preponed", import: "Loaded plan", restore: "Restored", "file-add": "Attached file", "file-delete": "Removed file", "pt-add": "Added patient", "pt-update": "Updated patient", "pt-delete": "Removed patient" };
 function drawLogs() {
   const L = logRows.filter(l => logFilter === "all" || (logFilter === "open" ? l.action === "open" : l.action !== "open"));
   const tc = $("tc-logs"); if (tc) tc.textContent = logRows.filter(l => l.action !== "open").length;
@@ -351,7 +378,7 @@ async function restore(logId, btn) {
 
 /* ---------- Files & tickets (shared attachments) ---------- */
 let files = [], fFilter = "all";
-const KINDS = { flyer: "Flyer", brochure: "Brochure", cme: "CME invite", ticket: "Ticket" };
+const KINDS = { flyer: "Flyer", brochure: "Brochure", cme: "CME invite", attend: "CME attendee list", ticket: "Ticket" };
 function filesUI() {
   if ($("fbFiles")) return;
   const sec = document.createElement("section");
@@ -372,12 +399,13 @@ function filesUI() {
   unsubs.push(onSnapshot(collection(db, "files"), snap => {
     files = snap.docs.map(d => ({ id: d.id, ...d.data() }))
       .sort((a, b) => String(b.date || b.atIso || "").localeCompare(String(a.date || a.atIso || "")));
-    drawFiles();
+    const m = {}; files.forEach(f => { if (f.evId) m[f.evId] = (m[f.evId] || 0) + 1; }); window.__fileByEv = m;
+    drawFiles(); window.__all && window.__all();
   }, err => { $("fG").innerHTML = `<div class="empty2">Couldn't load files (${esc(err.code || "error")}).</div>`; }));
 }
 function drawFiles() {
   const n = k => files.filter(f => k === "all" || f.kind === k).length;
-  $("fF").innerHTML = [["all", "All"], ...Object.entries(KINDS).map(([k, v]) => [k, v + (k === "cme" ? "s" : "s")])]
+  $("fF").innerHTML = [["all", "All"], ...Object.entries(KINDS).map(([k, v]) => [k, k === "attend" ? "Attendee lists" : v + "s"])]
     .map(([k, l]) => `<button class="chip" data-ff="${k}" aria-pressed="${k === fFilter}">${esc(l)} · ${n(k)}</button>`).join("");
   const L = files.filter(f => fFilter === "all" || f.kind === fFilter);
   $("fG").innerHTML = L.length ? L.map(f => `<button class="fc" data-fid="${esc(f.id)}"><div class="th">${f.type === "image" && f.thumb ? `<img src="${esc(f.thumb)}" alt="${esc(f.title)}" loading="lazy">` : `<span class="lk">🔗</span>`}</div>
@@ -398,7 +426,9 @@ function shrink(img, maxSide, maxChars) {
   }
   return out.length <= maxChars ? out : null;
 }
-function addFile() {
+window.__fileAdd = pre => addFile(pre);
+function addFile(pre) {
+  pre = pre || {};
   const d = $("fileDlg");
   d.innerHTML = `<div class="fb"><h2 style="margin:0 0 .6rem">Attach a file</h2>
     <div class="seg"><button class="chip" data-mode="img" aria-pressed="true">Picture (JPG/PNG)</button><button class="chip" data-mode="link" aria-pressed="false">OneDrive / SharePoint link</button></div>
@@ -410,6 +440,8 @@ function addFile() {
     <div class="msg" id="fMsg" style="font-size:.85rem;color:var(--red);min-height:1.1rem"></div>
     <div class="acts3"><button class="chip" id="fCancel">Cancel</button><button class="chip add" id="fSave">Save</button></div></div>`;
   d.hidden = false;
+  if (pre.title) $("fTitle").value = pre.title; if (pre.kind) $("fKind").value = pre.kind; if (pre.date) $("fDate").value = pre.date;
+  if (pre.kind === "attend") d.querySelector("h2").textContent = "Attach the attendee list (photo)";
   let mode = "img"; const m = t => { $("fMsg").textContent = t; };
   d.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { mode = b.dataset.mode; d.querySelectorAll("[data-mode]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); $("mImg").hidden = mode !== "img"; $("mLink").hidden = mode !== "link"; });
   $("fFile").onchange = () => { const f = $("fFile").files[0]; if (f && !$("fTitle").value) $("fTitle").value = f.name.replace(/\.[^.]+$/, ""); if (f && f.type === "application/pdf") m("PDFs are too big to store for free. Upload it to OneDrive and use the link option."); else m(""); };
@@ -418,7 +450,7 @@ function addFile() {
     const title = $("fTitle").value.trim(), kind = $("fKind").value, date = $("fDate").value || "";
     if (!title) return m("Please add a title.");
     const id = "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    const meta = { title, kind, date, by: lc(me.email), at: serverTimestamp(), atIso: new Date().toISOString() };
+    const meta = { title, kind, date, by: lc(me.email), at: serverTimestamp(), atIso: new Date().toISOString(), ...(pre.evId ? { evId: pre.evId } : {}) };
     $("fSave").disabled = true;
     try {
       if (mode === "link") {
@@ -467,4 +499,190 @@ async function viewFile(id) {
       }
     } catch (err) { say("Couldn't load the full picture (" + (err.code || "error") + ")."); }
   }
+}
+
+
+/* ---------- Patients: OP → IP tracker with the Conversion bot (lean ID mode) ---------- */
+let pts = [], ptF = "all", ptQ = "", ptView = "list";
+const PST = { booked: "OP booked", op: "OP done · IP decision pending", adm: "Admitted", dis: "Discharged · details pending", closed: "Closed · billed", nc: "Not converted", noshow: "No-show" };
+const SRC = ["AIC OPD", "CME", "Field visit", "Direct / walk-in", "Other"];
+const NCR = ["OP consultation only", "Treatment elsewhere", "Not fit / not indicated", "Patient declined", "Lost to follow-up", "Other"];
+const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const addDays = (d, n) => { const x = new Date(d + "T00:00:00"); x.setDate(x.getDate() + n); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`; };
+const fdt = d => d ? new Date(d + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "2-digit" }) : "";
+const rs = n => n || n === 0 ? "₹" + Number(n).toLocaleString("en-IN") : "";
+function stageOf(p) {
+  if (p.nc) return "nc";
+  if (p.noshow) return "noshow";
+  const ips = p.ips || [];
+  if (ips.length) { const l = ips[ips.length - 1]; if (!l.dod) return "adm"; if (!l.bill || !l.amt || !p.lead || !p.uhid) return "dis"; return "closed"; }
+  return p.opDate ? "op" : "booked";
+}
+function dueOf(p, t) {
+  const s = stageOf(p), snoozed = p.snooze && p.snooze > t, ips = p.ips || [], l = ips[ips.length - 1];
+  if (s === "booked" && p.appt && p.appt < t) return { lv: 2.2, q: `OP was due ${fdt(p.appt)} – did the patient come?`, a: ["came", "noshow", "rebook"], date: p.appt };
+  if (s === "booked" && p.appt === t) return { lv: 2.4, q: "OP today – mark when the patient comes", a: ["came"], date: p.appt };
+  if (s === "op" && !snoozed) return { lv: 2, q: `OP done ${fdt(p.opDate)} – converted to IP?`, a: ["admit", "nc", "later"], date: p.opDate };
+  if (s === "adm" && !snoozed && l.doa <= addDays(t, -3)) return { lv: 1.6, q: `Admitted since ${fdt(l.doa)} – discharged yet?`, a: ["disc", "later"], date: l.doa };
+  if (s === "dis") { const miss = [!p.lead && "Salesforce Lead ID", !p.uhid && "UHID", !l.bill && "bill no.", !l.amt && "amount"].filter(Boolean); return { lv: 1.8, q: `Discharged – add ${miss.join(", ")}`, a: ["upd"], date: l.dod }; }
+  return null;
+}
+window.__ptStage = stageOf;
+window.__ptDue = () => { const t = todayIso(); return pts.map(p => { const d = dueOf(p, t); return d ? { ...d, p } : null; }).filter(Boolean).sort((a, b) => b.lv - a.lv); };
+window.__ptFilter = f => { ptF = f || "all"; drawPts(); };
+
+function ptsUI() {
+  if ($("fbPts")) return;
+  const nav = document.querySelector(".tabs");
+  if (nav && !document.querySelector('[data-tabbtn="pts"]')) {
+    const b = document.createElement("button"); b.setAttribute("role", "tab"); b.dataset.tabbtn = "pts"; b.innerHTML = `Patients<small id="tc-pts"></small>`; b.style.setProperty("--c", "var(--mag)");
+    (document.querySelector('[data-tabbtn="files"]') || nav.lastChild).before(b);
+  }
+  const sec = document.createElement("section"); sec.className = "card"; sec.id = "fbPts"; sec.dataset.tab = "pts";
+  sec.hidden = document.querySelector('[data-tabbtn="pts"]')?.getAttribute("aria-selected") !== "true";
+  sec.innerHTML = `<div class="pth"><div><h2 style="margin:0">Patients · OP → IP tracker</h2><div class="hint" style="margin:.1rem 0 0">Every OP request is followed until the patient is admitted, discharged and billed. Store initials and the last 4 digits of the mobile only – full details stay in Salesforce / HIS.</div></div>
+    <div style="display:flex;gap:.4rem;flex-wrap:wrap"><button class="chip add" id="ptAddB">+ Add OP request</button><button class="chip" id="ptCsv">Download register (CSV)</button></div></div>
+    <div class="pst" id="ptStats"></div><div id="ptBot"></div>
+    <div class="pf" id="ptF"></div>
+    <div class="pf"><input id="ptQ" type="search" placeholder="Search initials, city, UHID, Lead ID, doctor…"><span style="flex:1"></span><button class="chip" data-pv="list" aria-pressed="true">Patients</button><button class="chip" data-pv="reg" aria-pressed="false">Register (OP + IP)</button></div>
+    <div class="tw" id="ptT"></div>`;
+  (document.querySelector('[data-tab="files"]') || document.querySelector(".note")).before(sec);
+  const dlg = document.createElement("div"); dlg.id = "ptDlg"; dlg.hidden = true; document.body.appendChild(dlg);
+  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.hidden = true; });
+  $("ptAddB").onclick = () => ptForm(null, {});
+  $("ptQ").oninput = () => { ptQ = $("ptQ").value.trim().toLowerCase(); drawPts(); };
+  $("ptCsv").onclick = ptCsv;
+  sec.addEventListener("click", e => {
+    const f = e.target.closest("[data-pf2]"); if (f) { ptF = f.dataset.pf2; drawPts(); return; }
+    const v = e.target.closest("[data-pv]"); if (v) { ptView = v.dataset.pv; sec.querySelectorAll("[data-pv]").forEach(x => x.setAttribute("aria-pressed", String(x === v))); drawPts(); return; }
+    const o = e.target.closest("[data-pto]"); if (o) { ptForm(pts.find(p => p.id === o.dataset.pto)); return; }
+    const a = e.target.closest("[data-pta]"); if (a) ptQuick(a.dataset.pta, a.dataset.pid);
+  });
+  window.__ptAdd = pre => ptForm(null, pre || {});
+  window.__ptOpen = id => { const p = pts.find(x => x.id === id); if (p) ptForm(p); };
+  unsubs.push(onSnapshot(collection(db, "patients"), snap => {
+    pts = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.sn || 0) - (a.sn || 0));
+    window.__pts = pts;
+    const m = {}; pts.forEach(p => { if (p.evId) m[p.evId] = (m[p.evId] || 0) + 1; }); window.__ptByEv = m;
+    drawPts(); window.__all && window.__all();
+  }, err => { $("ptT").innerHTML = `<div class="empty2">Couldn't load patients (${esc(err.code || "error")}). If this says permission-denied, the Firestore rules need the patients section.</div>`; }));
+}
+
+function drawPts() {
+  if (!$("fbPts")) return;
+  const t = todayIso(), due = window.__ptDue(), tc = $("tc-pts"); if (tc) tc.textContent = due.length ? `${due.length} to follow up` : pts.length || "";
+  const seen = pts.filter(p => p.opDate).length, cv = pts.filter(p => (p.ips || []).length).length;
+  const rev = pts.reduce((s, p) => s + (+p.opAmt || 0) + (p.ips || []).reduce((u, i) => u + (+i.amt || 0), 0), 0);
+  $("ptStats").innerHTML = [["var(--blue)", pts.length, "OP requests"], ["var(--gold)", seen, "Came for OP"], ["var(--ora)", cv, "Admitted (IP)"], ["var(--mag)", seen ? Math.round(cv / seen * 100) + "%" : "–", "OP → IP conversion"], ["#2e9e5b", rs(rev) || "₹0", "Billed (OP + IP)"], [due.length ? "var(--red)" : "#2e9e5b", due.length, "Follow-ups pending"]]
+    .map(([c, v, l]) => `<div style="--sc:${c}"><b>${esc(v)}</b><span>${l}</span></div>`).join("");
+  const AB = { came: ["y", "✓ Came for OP"], noshow: ["", "Didn't come"], rebook: ["", "New OP date"], admit: ["y", "Admitted"], nc: ["", "Not converted"], later: ["", "Ask in 2 days"], disc: ["p", "Add discharge"], upd: ["p", "Add details"] };
+  $("ptBot").innerHTML = `<div class="cbot"><svg viewBox="-34 -46 68 84" width="64" height="80" aria-hidden="true">${window.gBot ? window.gBot(0, 0, "#e52592", 2) : ""}</svg><div><h3>Conversion bot</h3><div class="sub">${due.length ? `I keep asking until every patient is admitted, discharged and billed – or closed. ${due.length} need${due.length > 1 ? "" : "s"} an answer.` : "All patients are up to date. I'll ask again when an OP date passes or a step is missing."}</div>
+    ${due.slice(0, 8).map(d => `<div class="fu"><div><b>#${d.p.sn} · ${esc(d.p.ini)}${d.p.age ? " (" + esc(d.p.age) + ")" : ""}</b> <small><span class="q">${esc(d.q)}</span> · ${esc(d.p.city || "")} · ref. ${esc(d.p.refBy || "—")} → ${esc(d.p.refTo || "—")}</small></div>
+      <div class="bt">${d.a.map(k => `<button class="${AB[k][0]}" data-pta="${k}" data-pid="${esc(d.p.id)}">${AB[k][1]}</button>`).join("")}<button data-pto="${esc(d.p.id)}">Open</button></div></div>`).join("")}${due.length > 8 ? `<div class="sub" style="margin-top:.4rem">+ ${due.length - 8} more – use the Follow-up filter below.</div>` : ""}</div></div>`;
+  const cnt = k => k === "all" ? pts.length : k === "due" ? due.length : pts.filter(p => stageOf(p) === k || (k === "adm" && stageOf(p) === "dis")).length;
+  $("ptF").innerHTML = [["all", "All"], ["due", "Follow-up due"], ["booked", "OP booked"], ["op", "OP done"], ["adm", "Admitted"], ["closed", "Billed"], ["nc", "Not converted"], ["noshow", "No-show"]]
+    .map(([k, l]) => `<button class="chip" data-pf2="${k}" aria-pressed="${k === ptF}">${l} · ${cnt(k)}</button>`).join("");
+  const dueIds = new Set(due.map(d => d.p.id));
+  let L = pts.filter(p => ptF === "all" || (ptF === "due" ? dueIds.has(p.id) : ptF === "adm" ? ["adm", "dis"].includes(stageOf(p)) : stageOf(p) === ptF));
+  if (ptQ) L = L.filter(p => [p.ini, p.city, p.uhid, p.lead, p.refBy, p.refTo, p.mob4, p.src].join(" ").toLowerCase().includes(ptQ));
+  const tot = p => (+p.opAmt || 0) + (p.ips || []).reduce((u, i) => u + (+i.amt || 0), 0);
+  if (ptView === "list") {
+    $("ptT").innerHTML = L.length ? `<table><thead><tr><th>S.No</th><th>Patient</th><th>Mobile</th><th>City</th><th>Referred by</th><th>Referred to</th><th>OP date</th><th>Source</th><th>Stage</th><th class="num">Billed</th><th></th></tr></thead><tbody>${L.map(p => `<tr><td>${p.sn}</td><td><b>${esc(p.ini)}</b>${p.age ? " · " + esc(p.age) : ""}</td><td>${p.mob4 ? "••••" + esc(p.mob4) : ""}</td><td>${esc(p.city || "")}</td><td>${esc(p.refBy || "")}</td><td>${esc(p.refTo || "")}</td><td>${fdt(p.opDate || p.appt)}</td><td>${esc(p.src || "")}</td><td><span class="sg ${stageOf(p)}">${PST[stageOf(p)]}</span>${(p.ips || []).length > 1 ? ` <span class="sg">${p.ips.length} admissions</span>` : ""}</td><td class="num">${rs(tot(p) || "")}</td><td><button class="chip" data-pto="${esc(p.id)}">Update</button></td></tr>`).join("")}</tbody></table>`
+      : `<div class="empty2" style="padding:1rem">${pts.length ? "Nothing matches." : "No patients yet. Use + Add OP request, or 👥 Patients on an AIC OPD in the day plan."}</div>`;
+  } else {
+    const rows = []; let sum = 0;
+    L.slice().sort((a, b) => (a.sn || 0) - (b.sn || 0)).forEach(p => {
+      if (p.opDate) { rows.push(`<tr><td>${p.sn}</td><td>${esc(p.lead || "")}</td><td>${esc(p.ini)}</td><td>${p.mob4 ? "••••" + esc(p.mob4) : ""}</td><td>${esc(p.uhid || "")}</td><td>${fdt(p.opDate)} <span class="sg op">OP</span></td><td></td><td>${esc(p.refBy || "")}</td><td>${esc(p.refTo || "")}</td><td>${esc(p.opBill || "")}</td><td class="num">${rs(p.opAmt)}</td></tr>`); sum += +p.opAmt || 0; }
+      (p.ips || []).forEach((i, k) => { rows.push(`<tr class="ip"><td>${p.sn}.${k + 1}</td><td>${esc(p.lead || "")}</td><td>${esc(p.ini)}</td><td>${p.mob4 ? "••••" + esc(p.mob4) : ""}</td><td>${esc(p.uhid || "")}</td><td>${fdt(i.doa)} <span class="sg adm">IP</span></td><td>${fdt(i.dod)}</td><td>${esc(p.refBy || "")}</td><td>${esc(p.refTo || "")}</td><td>${esc(i.bill || "")}</td><td class="num">${rs(i.amt)}</td></tr>`); sum += +i.amt || 0; });
+    });
+    $("ptT").innerHTML = rows.length ? `<table><thead><tr><th>S.No</th><th>Salesforce ID (Lead ID)</th><th>Patient</th><th>Mobile</th><th>UHID</th><th>D.O.A.</th><th>D.O.D.</th><th>Referred by</th><th>Referred to</th><th>Bill Number</th><th class="num">Amount</th></tr></thead><tbody>${rows.join("")}<tr class="tot"><td colspan="10">Total (OP + IP)</td><td class="num">${rs(sum)}</td></tr></tbody></table>`
+      : `<div class="empty2" style="padding:1rem">The register fills in once patients come for OP or get admitted.</div>`;
+  }
+}
+
+function ptCsv() {
+  const q = x => `"${String(x ?? "").replace(/"/g, '""')}"`, out = [["S.No", "Visit", "Salesforce ID (Lead ID)", "Patient (initials)", "Age", "Mobile (last 4)", "City", "UHID", "D.O.A.", "D.O.D.", "Referred by", "Referred to", "Bill Number", "Amount", "Source", "Stage"]];
+  pts.slice().sort((a, b) => (a.sn || 0) - (b.sn || 0)).forEach(p => {
+    const base = [p.lead, p.ini, p.age, p.mob4, p.city, p.uhid];
+    if (p.opDate) out.push([p.sn, "OP", ...base, p.opDate, "", p.refBy, p.refTo, p.opBill, p.opAmt, p.src, PST[stageOf(p)]]);
+    (p.ips || []).forEach((i, k) => out.push([`${p.sn}.${k + 1}`, "IP", ...base, i.doa, i.dod, p.refBy, p.refTo, i.bill, i.amt, p.src, PST[stageOf(p)]]));
+    if (!p.opDate && !(p.ips || []).length) out.push([p.sn, "OP request", ...base, p.appt, "", p.refBy, p.refTo, "", "", p.src, PST[stageOf(p)]]);
+  });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + out.map(r => r.map(q).join(",")).join("\r\n")], { type: "text/csv" }));
+  a.download = "ACC-patient-register.csv"; document.body.appendChild(a); a.click(); a.remove();
+}
+
+async function ptSave(p, before) {
+  p.upIso = new Date().toISOString(); p.upBy = lc(me.email);
+  try {
+    await setDoc(doc(db, "patients", p.id), JSON.parse(JSON.stringify(p)));
+    const ch = before ? Object.keys({ ...p, ...before }).filter(k => !["upIso", "upBy", "at"].includes(k) && JSON.stringify(p[k] ?? "") !== JSON.stringify(before[k] ?? "")).join(", ") : "";
+    log(before ? "pt-update" : "pt-add", "", null, { act: `#${p.sn} ${p.ini} – ${PST[stageOf(p)]}${ch ? " (changed: " + ch + ")" : ""}`, date: p.appt || "" });
+    return true;
+  } catch (err) { say("Couldn't save the patient (" + (err.code || "error") + ")."); return false; }
+}
+async function ptQuick(k, id) {
+  const p0 = pts.find(x => x.id === id); if (!p0) return; const before = JSON.parse(JSON.stringify(p0)), p = JSON.parse(JSON.stringify(p0)), t = todayIso();
+  if (k === "came") { p.opDate = p.appt && p.appt <= t ? p.appt : t; delete p.snooze; return ptForm(p, null, before, "op"); }
+  if (k === "noshow") { p.noshow = true; if (await ptSave(p, before)) say("Marked as no-show. Use Open → New OP date if they rebook."); return; }
+  if (k === "rebook") return ptForm(p, null, before, "appt");
+  if (k === "admit") { p.ips = [...(p.ips || []), { doa: t, dod: "", bill: "", amt: "" }]; delete p.snooze; return ptForm(p, null, before, "ip"); }
+  if (k === "nc") return ptForm(p, null, before, "nc");
+  if (k === "later") { p.snooze = addDays(t, 2); if (await ptSave(p, before)) say("OK – I'll ask again in 2 days."); return; }
+  return ptForm(p, null, before, k === "disc" ? "ip" : "ids");
+}
+
+function ptForm(p, pre, before, focus) {
+  const isNew = !p; pre = pre || {};
+  const P = p ? JSON.parse(JSON.stringify(p)) : { id: "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), sn: Math.max(0, ...pts.map(x => +x.sn || 0)) + 1, ini: "", age: "", mob4: "", city: pre.city || "", refBy: "", refTo: pre.refTo || "", appt: pre.appt || todayIso(), src: pre.src || "Direct / walk-in", evId: pre.evId || "", by: lc(me.email), atIso: new Date().toISOString(), ips: [] };
+  before = before || (p ? JSON.parse(JSON.stringify(pts.find(x => x.id === p.id) || p)) : null);
+  const ev = P.evId && window.__ev ? window.__ev(P.evId) : null, d = $("ptDlg"), ro = role === "viewer";
+  const ipRow = (i, k) => `<div class="ipr" data-ipk="${k}"><label>D.O.A.<input type="date" data-ip="doa" value="${esc(i.doa || "")}"></label><label>D.O.D.<input type="date" data-ip="dod" value="${esc(i.dod || "")}"></label><label>Bill no.<input data-ip="bill" value="${esc(i.bill || "")}"></label><label>Amount (₹)<input type="number" min="0" data-ip="amt" value="${esc(i.amt ?? "")}"></label><button type="button" data-iprm="${k}" title="Remove this admission">✕</button></div>`;
+  d.innerHTML = `<div class="pb"><h2>${isNew ? "Add OP request" : `Patient #${P.sn} · ${esc(P.ini)}`}</h2>
+    <div class="hint">${isNew ? "" : `<span style="display:inline-block;font-size:.74rem;font-weight:700;border-radius:1rem;padding:.08rem .5rem;color:#fff;background:var(--mag)">${PST[stageOf(P)]}</span> `}${ev ? `Linked to ${esc(ev.act)} · ${fdt(ev.date)}` : ""}</div>
+    <div class="pv">🔒 Lean mode: initials and the last 4 digits of the mobile only. Keep full names and numbers in Salesforce / HIS.</div>
+    <h4>1 · OP request</h4><div class="g">
+      <label>S.No<input value="${P.sn}" disabled></label>
+      <label>Initials *<input id="pIni" maxlength="8" placeholder="e.g. R.K." value="${esc(P.ini)}"></label>
+      <label>Age<input id="pAge" type="number" min="0" max="120" value="${esc(P.age)}"></label>
+      <label>Mobile – last 4 digits<input id="pMob" inputmode="numeric" maxlength="4" placeholder="1234" value="${esc(P.mob4)}"></label>
+      <label>City<input id="pCity" value="${esc(P.city)}"></label>
+      <label>Referred by<input id="pRefBy" list="ptRefs" placeholder="Referring doctor" value="${esc(P.refBy)}"></label>
+      <label>Referred to<input id="pRefTo" list="ptRefs2" value="${esc(P.refTo)}"></label>
+      <label>OP appointment date *<input id="pAppt" type="date" value="${esc(P.appt)}"></label>
+      <label>Source<select id="pSrc">${SRC.map(x => `<option${x === P.src ? " selected" : ""}>${x}</option>`).join("")}</select></label></div>
+    <datalist id="ptRefs">${[...new Set(pts.map(x => x.refBy).filter(Boolean))].map(x => `<option value="${esc(x)}">`).join("")}</datalist>
+    <datalist id="ptRefs2"><option value="Dr. R.G.S. Madhupriya">${[...new Set(pts.map(x => x.refTo).filter(Boolean))].map(x => `<option value="${esc(x)}">`).join("")}</datalist>
+    <h4>2 · IDs</h4><div class="g"><label>Salesforce ID (Lead ID)<input id="pLead" value="${esc(P.lead || "")}"></label><label>UHID<input id="pUhid" value="${esc(P.uhid || "")}"></label></div>
+    <h4>3 · OP visit</h4><div class="g"><label>OP date (came)<input id="pOpD" type="date" value="${esc(P.opDate || "")}"></label><label>OP bill no.<input id="pOpB" value="${esc(P.opBill || "")}"></label><label>OP amount (₹)<input id="pOpA" type="number" min="0" value="${esc(P.opAmt ?? "")}"></label></div>
+    <h4>4 · Admissions (IP) – add one row per admission, including re-admissions</h4><div id="pIps">${(P.ips || []).map(ipRow).join("")}</div><button type="button" class="chip" id="pIpAdd">+ Add admission</button>
+    <h4>5 · Outcome</h4><div class="g"><label class="ck"><input type="checkbox" id="pNs"${P.noshow ? " checked" : ""}> Did not come (no-show)</label><label>Not converted – reason<select id="pNc"><option value="">— still in process —</option>${NCR.map(x => `<option${x === P.nc ? " selected" : ""}>${x}</option>`).join("")}</select></label></div>
+    <label style="margin-top:.5rem">Note<textarea id="pNote" rows="2" maxlength="300" placeholder="No clinical details – just follow-up notes">${esc(P.note || "")}</textarea></label>
+    <div class="msg" id="pMsg"></div>
+    <div class="acts3">${!isNew && !ro ? `<button class="chip" id="pDel">Delete</button>` : ""}<span style="flex:1"></span><button class="chip" id="pCan">Cancel</button>${ro ? "" : `<button class="chip add" id="pSave">Save</button>`}</div></div>`;
+  d.hidden = false;
+  const m = t => { $("pMsg").textContent = t; };
+  const readIps = () => [...d.querySelectorAll(".ipr")].map(r => { const o = {}; r.querySelectorAll("[data-ip]").forEach(i => o[i.dataset.ip] = i.value.trim()); return o; });
+  $("pIpAdd").onclick = () => { const cur = readIps(); cur.push({ doa: todayIso() }); $("pIps").innerHTML = cur.map(ipRow).join(""); };
+  $("pIps").onclick = e => { const x = e.target.closest("[data-iprm]"); if (!x) return; const cur = readIps(); cur.splice(+x.dataset.iprm, 1); $("pIps").innerHTML = cur.map(ipRow).join(""); };
+  $("pCan").onclick = () => { d.hidden = true; };
+  const fx = { op: "pOpD", appt: "pAppt", ip: "pIps", nc: "pNc", ids: "pLead" }[focus] || "pIni";
+  setTimeout(() => { const el = $(fx); el?.scrollIntoView({ block: "center" }); (el?.querySelector?.("input:last-of-type") || el)?.focus?.(); if (focus === "ip") { const rows = d.querySelectorAll(".ipr"); rows[rows.length - 1]?.querySelector('[data-ip="dod"]')?.focus(); } }, 30);
+  if ($("pDel")) $("pDel").onclick = async () => { const b = $("pDel"); if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Click again to delete"; return; }
+    try { await deleteDoc(doc(db, "patients", P.id)); log("pt-delete", "", { act: `#${P.sn} ${P.ini}` }, null); d.hidden = true; say("Patient removed."); } catch (err) { m("Couldn't delete (" + (err.code || "error") + ")."); } };
+  if ($("pSave")) $("pSave").onclick = async () => {
+    const ini = $("pIni").value.trim().toUpperCase(), mob = $("pMob").value.trim();
+    if (!ini) return m("Please add the patient's initials.");
+    if (!/^[A-Z][A-Z. ]{0,7}$/.test(ini) || /[A-Z]{4,}/.test(ini)) return m("Initials only please (e.g. R.K. or RK) – no full names.");
+    if (mob && !/^\d{4}$/.test(mob)) return m("Mobile: type only the last 4 digits.");
+    if (!$("pAppt").value) return m("Please add the OP appointment date.");
+    const ips = readIps().filter(i => i.doa || i.dod || i.bill || i.amt);
+    for (const i of ips) { if (!i.doa) return m("Each admission needs a D.O.A."); if (i.dod && i.dod < i.doa) return m("D.O.D. can't be before D.O.A."); }
+    Object.assign(P, { ini, age: $("pAge").value.trim(), mob4: mob, city: $("pCity").value.trim(), refBy: $("pRefBy").value.trim(), refTo: $("pRefTo").value.trim(), appt: $("pAppt").value, src: $("pSrc").value,
+      lead: $("pLead").value.trim(), uhid: $("pUhid").value.trim(), opDate: $("pOpD").value, opBill: $("pOpB").value.trim(), opAmt: $("pOpA").value.trim(), ips, noshow: $("pNs").checked, nc: $("pNc").value, note: $("pNote").value.trim() });
+    if (before && P.appt !== before.appt && P.appt >= todayIso() && before.noshow) P.noshow = false;
+    if (ips.length && !P.opDate) P.opDate = P.appt;
+    $("pSave").disabled = true;
+    if (await ptSave(P, isNew ? null : before)) { d.hidden = true; say(isNew ? `Patient #${P.sn} added. The Conversion bot will follow up.` : "Saved."); } else $("pSave").disabled = false;
+  };
 }
