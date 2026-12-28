@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function mail() {
+      return request.auth != null && request.auth.token.email_verified == true
+        ? request.auth.token.email.lower() : '';
+    }
+    function isAdmin()  { return mail() in ['hemakumar_dh@apollohospitals.com']; }
+    function isEditor() { return isAdmin() || mail() in ['deepankumar_r@apollohospitals.com', 'drmadhupriya_rgs@apollohospitals.com']; }
+    function isViewer() { return isEditor(); }
+
+    // The shared plan: everyone listed can read, editors and the admin can change it.
+    match /events/{id} {
+      allow read: if isViewer();
+      allow create, update, delete: if isEditor();
+    }
+    // Access and change log: anyone listed can add their own entries,
+    // only the admin can read them, and nobody can edit or delete them.
+    match /logs/{id} {
+      allow read: if isAdmin();
+      allow create: if isViewer()
+        && request.resource.data.email == mail()
+        && request.resource.data.t == request.time;
+      allow update, delete: if false;
+    }
+  }
+}
