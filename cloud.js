@@ -2,7 +2,8 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
-  sendEmailVerification, sendPasswordResetEmail, signOut
+  sendEmailVerification, sendPasswordResetEmail, signOut,
+  EmailAuthProvider, reauthenticateWithCredential, updatePassword
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   initializeFirestore, persistentLocalCache, collection, doc, onSnapshot, setDoc, deleteDoc,
@@ -81,7 +82,8 @@ function showSignIn(prefill) {
   screen(`<p>Sign in with your Apollo Outlook ID.</p>
     <label>Outlook email<input id="gEmail" type="email" autocomplete="username" placeholder="name@apollohospitals.com" value="${esc(prefill || "")}"></label>
     <label>Password<input id="gPass" type="password" autocomplete="current-password" placeholder="Your password"></label>
-    <div class="grow"><button class="pri" id="gIn">Sign in</button><button class="sec" id="gNew">Set up account</button></div>
+    <div class="grow"><button class="pri" id="gIn">Sign in</button></div>
+    <p style="font-size:.82rem;margin:.6rem 0 0">No password yet? Ask Hemakumar for your login.</p>
     <button class="lnk" id="gForgot">Forgot password?</button>
     <div class="msg" id="gMsg"></div>`);
   const em = () => lc($("gEmail").value), pw = () => $("gPass").value;
@@ -91,7 +93,7 @@ function showSignIn(prefill) {
     msg("Signing in…", true);
     try { await signInWithEmailAndPassword(auth, em(), pw()); } catch (e) { msg(friendly(e)); }
   };
-  $("gNew").onclick = async () => {
+  if ($("gNew")) $("gNew").onclick = async () => {
     if (!roleOf(em())) return msg("This email is not on the access list. Please ask Hemakumar to add you.");
     if (pw().length < 6) return msg("Choose a password of at least 6 characters, then press Set up account.");
     msg("Creating your account…", true);
@@ -121,6 +123,24 @@ function showVerify(user) {
   $("gOut").onclick = () => signOut(auth);
 }
 
+function showChangePw() {
+  screen(`<p>Change the password for <b>${esc(auth.currentUser.email)}</b>.</p>
+    <label>Current password<input id="gOld" type="password" autocomplete="current-password"></label>
+    <label>New password (6+ characters)<input id="gNew1" type="password" autocomplete="new-password"></label>
+    <div class="grow"><button class="pri" id="gSave">Save new password</button><button class="sec" id="gCancel">Cancel</button></div>
+    <div class="msg" id="gMsg"></div>`);
+  $("gCancel").onclick = () => { gate.hidden = true; };
+  $("gSave").onclick = async () => {
+    const u = auth.currentUser, nw = $("gNew1").value;
+    if (nw.length < 6) return msg("Use at least 6 characters.");
+    try {
+      await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, $("gOld").value));
+      await updatePassword(u, nw);
+      msg("Password changed.", true); setTimeout(() => { gate.hidden = true; }, 1200);
+    } catch (e) { msg(friendly(e)); }
+  };
+}
+
 function showNoAccess(user) {
   screen(`<p><b>${esc(user.email)}</b> is not on the access list for this calendar.</p><p>Please ask Hemakumar to add you.</p>
     <div class="grow"><button class="sec" id="gOut">Sign out</button></div>`);
@@ -138,7 +158,6 @@ if (!cfg || !cfg.apiKey) {
   db = initializeFirestore(app, { localCache: persistentLocalCache() });
   onAuthStateChanged(auth, user => {
     if (!user) { stop(); return showSignIn(); }
-    if (!user.emailVerified) { stop(); return showVerify(user); }
     if (!roleOf(user.email)) { stop(); return showNoAccess(user); }
     start(user);
   });
@@ -176,7 +195,7 @@ function log(action, id, before, after) {
 function stop() {
   unsubs.forEach(u => u()); unsubs = []; ready = false; me = null; role = null; last = new Map();
   document.body.classList.remove("role-admin", "role-editor", "role-viewer");
-  document.querySelector(".who")?.remove(); $("signOutB")?.remove(); $("impBar")?.remove();
+  document.querySelector(".who")?.remove(); $("signOutB")?.remove(); $("chPwB")?.remove(); $("impBar")?.remove();
   document.querySelector('[data-tabbtn="logs"]')?.remove(); document.querySelector('[data-tab="logs"]')?.remove();
 }
 
@@ -191,7 +210,8 @@ function start(user) {
     w.innerHTML = `<b>${esc(user.email.split("@")[0])}</b>${esc(ROLE_NAME[role])}`;
     tools.prepend(w);
     const menu = document.querySelector(".more .menu");
-    if (menu) { const b = document.createElement("button"); b.className = "chip"; b.id = "signOutB"; b.textContent = "Sign out"; b.onclick = () => signOut(auth); menu.appendChild(b); }
+    if (menu) { const cp = document.createElement("button"); cp.className = "chip"; cp.id = "chPwB"; cp.textContent = "Change my password"; cp.onclick = showChangePw; menu.appendChild(cp);
+      const b = document.createElement("button"); b.className = "chip"; b.id = "signOutB"; b.textContent = "Sign out"; b.onclick = () => signOut(auth); menu.appendChild(b); }
   }
   const note = document.querySelector(".note");
   if (note) note.textContent = role === "viewer"
