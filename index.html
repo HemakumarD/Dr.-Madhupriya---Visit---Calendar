@@ -223,6 +223,14 @@ input[type=checkbox]{width:1.3rem;height:1.3rem;min-height:0}
 #dtip{position:fixed;z-index:40;max-width:20rem;background:var(--ink);color:var(--bg);padding:.5rem .7rem;border-radius:.6rem;font-size:.85rem;line-height:1.35;pointer-events:none;box-shadow:0 .4rem 1.2rem #0003}
 #dtip b{display:block;margin-bottom:.2rem}#dtip div+div{margin-top:.15rem}
 [hidden]{display:none!important}
+.flow-w{overflow-x:auto}.flow-w #flowSvg{min-width:760px}
+.flowsec .stn:hover circle{filter:brightness(.95);stroke-width:8}
+.fms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.7rem;margin-top:.6rem}
+.fm{background:var(--chip);border-radius:.8rem;padding:.6rem .8rem;display:grid;gap:.3rem;font-size:.85rem}
+.fm b{font-size:.95rem}.fm em{color:var(--red);font-style:normal;font-weight:700}
+.fmb{display:block;height:.5rem;border-radius:1rem;background:var(--card);overflow:hidden}.fmb i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),#2e9e5b)}
+.tabs [data-tabbtn=flow]{--c:var(--pur)}
+
 #nextDr hr{border:0;border-top:1px solid rgba(255,255,255,.35);margin:.5rem 0}
 #nextDr .nd{margin-top:.2rem}#nextDr .nd2{opacity:.88;font-size:.93em}
 .areas{display:flex;flex-wrap:wrap;gap:.5rem}
@@ -351,7 +359,7 @@ input[type=checkbox]{width:1.3rem;height:1.3rem;min-height:0}
 </div>
 
 <div class="kpis" id="kpis"></div>
-<nav class="tabs" role="tablist" aria-label="Sections"><button role="tab" data-tabbtn="overview">Overview</button><button role="tab" data-tabbtn="plan">Plan table<small id="tc-plan"></small></button><button role="tab" data-tabbtn="aic">AIC tracker<small id="tc-aic"></small></button><button role="tab" data-tabbtn="files">Files &amp; tickets</button></nav>
+<nav class="tabs" role="tablist" aria-label="Sections"><button role="tab" data-tabbtn="overview">Overview</button><button role="tab" data-tabbtn="flow">Process map</button><button role="tab" data-tabbtn="plan">Plan table<small id="tc-plan"></small></button><button role="tab" data-tabbtn="aic">AIC tracker<small id="tc-aic"></small></button><button role="tab" data-tabbtn="files">Files &amp; tickets</button></nav>
 <section class="grid top" data-tab="overview">
   <div class="left">
   <div class="card calc">
@@ -390,6 +398,12 @@ input[type=checkbox]{width:1.3rem;height:1.3rem;min-height:0}
 </section>
 
 
+<section class="card flowsec" data-tab="flow">
+  <h2 style="margin:0">Process map</h2>
+  <div class="hint" style="margin:.1rem 0 .4rem">Every activity travels left to right: planned → confirmed → done. The moving tags are the next items on each line; tap a station to see those items in the plan table.</div>
+  <div class="flow-w"><div id="flowSvg"></div></div>
+  <div class="fms" id="flowMonths"></div>
+</section>
 <section class="card plansec" data-tab="plan">
   <h2 id="planT">Plan</h2>
   <div class="hint" style="margin:.1rem 0 0">The master sheet. Filter, sort by any column, tick items done here, or tap a row to open that day on the calendar.</div>
@@ -605,7 +619,7 @@ function stat(){
   $("kpis").innerHTML=[["Activities",W.length,`${months().length} months planned`,""],["Completed",pc+"%",`${dn} of ${W.length} done`,pc===100?"ok":""],["Overdue",lt,lt?"past date, not done":"nothing overdue",lt?"warn":"ok"],["AIC dates",A.length,`${aw} awaiting AIC team`,aw?"amb":"ok"],["Doctor days",drd,"with Dr. Madhupriya",""],["Joint visits",jn,"Hemakumar + Deepan",""]].map(([l,v,s,c,sm])=>`<div class="kpi ${c}"><div class="l">${l}</div><div class="v${sm?" sm":""}">${esc(v)}</div><div class="s" title="${esc(s)}">${esc(s)}</div></div>`).join("");
   $("tc-plan").textContent=W.length;$("tc-aic").textContent=aw?`${aw} awaiting`:A.length;
 }
-const TABS=["overview","plan","aic","files","logs"];
+const TABS=["overview","flow","plan","aic","files","logs"];
 function showTab(t){const tb=TABS.includes(t)?t:"overview";document.querySelectorAll("[data-tab]").forEach(s=>s.hidden=s.dataset.tab!==tb);document.querySelectorAll("[data-tabbtn]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tabbtn===tb)));try{localStorage.setItem("madhupriya-cal-tab",tb)}catch(e){}}
 document.addEventListener("click",ev=>{
   const tb=ev.target.closest("[data-tabbtn]");if(tb){showTab(tb.dataset.tabbtn);return;}
@@ -624,8 +638,47 @@ function planOld(){
     return `<tr class="${hol?"hol":""}${ms?" mstart":""}${e.date===st.sel?" sel":""}" data-pick="${e.date}"><td>${d.getFullYear()}</td><td>${MS[d.getMonth()]}</td><td>${d.getDate()}</td><td>${d.toLocaleDateString("en-GB",{weekday:"long"})}</td><td>${hol?"Holiday":`<span class="pk" style="background:${C[e.type]||"var(--gray)"}"></span>${esc(AN[e.type]||e.type)}${e.st==="Done"?' <span class="ok">✓</span>':""}`}</td><td>${esc(place)}</td><td>${hol?esc(hname):esc(e.own)}</td></tr>`;}).join("")||`<tr><td colspan="7" class="empty">No activities yet.</td></tr>`;
 }
 document.addEventListener("click",ev=>{const r=ev.target.closest("[data-pick]");if(!r||ev.target.closest("button,select,input,a"))return;st.sel=r.dataset.pick;st.ym=ym(st.sel);showTab("overview");all();document.querySelector(".dayc")?.scrollIntoView({behavior:"smooth",block:"start"});});
+function flowMap(){
+  const host=$("flowSvg");if(!host)return;
+  const W=D.filter(e=>e.type!=="Blocked"),t=todayS();
+  const ST=e=>e.st==="Done"?2:e.st==="Confirmed"?1:0;
+  const lanes=[
+    {k:"field",name:"Field work",col:"var(--teal)",y:80,f:e=>e.type==="Field Visit"||(e.type==="AIC Visit"&&!e.dr),labs:["Planned","Confirmed","Done"],t:"Field Visit"},
+    {k:"aic",name:"AIC OPDs",col:"var(--blue)",y:200,f:e=>e.type==="AIC Visit"&&e.dr,labs:["Awaiting AIC","Confirmed","OPD held"],t:"AIC Visit"},
+    {k:"cme",name:"CMEs & talks",col:"var(--ora)",y:320,f:e=>["CME / Talk","One-on-One Meet","Hospital Session"].includes(e.type),labs:["Planned","Confirmed","Delivered"],t:"CME / Talk"}
+  ];
+  const X=[300,500,700],done=W.filter(e=>e.st==="Done").length,pc=W.length?Math.round(done/W.length*100):0;
+  const path=y=>`M70,200 C125,200 125,${y} 180,${y} L820,${y} C875,${y} 875,200 930,200`;
+  const pill=(txt,col,dur,beg,y,dot)=>{const w=Math.round(txt.length*6.6+34);return `<g class="pill"><rect x="${-w/2}" y="-12" width="${w}" height="24" rx="12" style="fill:${col}"/><circle cx="${-w/2+13}" cy="0" r="4" fill="#fff"><animate attributeName="opacity" values="1;.25;1" dur="1.6s" repeatCount="indefinite"/></circle><text x="${-w/2+23}" y="4.5" fill="#fff" font-size="12.5" font-weight="700">${esc(txt)}</text><animateMotion dur="${dur}s" begin="${beg}s" repeatCount="indefinite" path="${path(y)}" keyPoints="0;1" keyTimes="0;1" calcMode="linear"/></g>`;};
+  const badge=(x,y,txt,col)=>{const w=Math.round(txt.length*6.4+34);return `<g transform="translate(${x},${y})"><rect x="${-w/2}" y="-12" width="${w}" height="24" rx="12" fill="#1d1b2b"/><circle cx="${-w/2+13}" cy="0" r="4.5" style="fill:${col}"><animate attributeName="opacity" values="1;.2;1" dur="1.4s" repeatCount="indefinite"/></circle><text x="${-w/2+23}" y="4.5" fill="#fff" font-size="12.5" font-weight="700">${esc(txt)}</text></g>`;};
+  let s=`<svg viewBox="0 0 1000 400" role="img" aria-label="Process map of the visit plan" style="width:100%;height:auto;font-family:Calibri,Carlito,sans-serif">`;
+  lanes.forEach(L=>{s+=`<path d="${path(L.y)}" fill="none" style="stroke:${L.col}" stroke-width="9" stroke-linecap="round" opacity=".9"/>`;});
+  lanes.forEach((L,li)=>{
+    const up=W.filter(L.f).filter(e=>e.st!=="Done").sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
+    const lab=e=>{const d=new Date(e.date+"T00:00:00");return `${d.getDate()} ${MS[d.getMonth()]} · ${String(e.loc||e.act).replace(/\s*\(.*\)/,"").slice(0,18)}`;};
+    (up.length?up:[{date:"",loc:"all done ✓"}]).forEach((e,i)=>{s+=pill(e.date?lab(e):"all done ✓",L.col,14,-(i*14/3+li*1.7),L.y);});
+  });
+  lanes.forEach(L=>{
+    const items=W.filter(L.f),cnt=[0,1,2].map(i=>items.filter(e=>ST(e)===i).length),late=items.filter(e=>late2(e,t)).length;
+    s+=`<text x="190" y="${L.y-22}" font-size="15" font-weight="800" style="fill:${L.col}">${L.name} · ${items.length}</text>`;
+    X.forEach((x,i)=>{s+=`<g class="stn" data-flow="${L.k}:${i}" style="cursor:pointer"><circle cx="${x}" cy="${L.y}" r="19" fill="#fff" style="stroke:${L.col}" stroke-width="6"/><text x="${x}" y="${L.y+5}" text-anchor="middle" font-size="15" font-weight="800" fill="#1d1b2b">${cnt[i]}</text><text x="${x}" y="${L.y+40}" text-anchor="middle" font-size="13" fill="#4b5563">${L.labs[i]}</text></g>`;});
+    if(L.k==="aic"&&cnt[0])s+=badge(400,L.y-34,`${cnt[0]} awaiting AIC team`,"var(--gold)");
+    if(late)s+=badge(600,L.y-34,`${late} overdue – escalate`,"var(--red)");
+    if(L.k!=="aic"&&!late&&cnt[2])s+=badge(600,L.y-34,`${cnt[2]} done`,"#2e9e5b");
+  });
+  s+=`<g><circle cx="70" cy="200" r="30" style="fill:var(--brand)"/><text x="70" y="206" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">${W.length}</text><text x="70" y="250" text-anchor="middle" font-size="14" font-weight="700" fill="#1d1b2b">Plan</text></g>`;
+  s+=`<g><circle cx="930" cy="200" r="30" fill="#2e9e5b"/><text x="930" y="206" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">${pc}%</text><text x="930" y="250" text-anchor="middle" font-size="14" font-weight="700" fill="#1d1b2b">Complete</text></g>`;
+  s+=`</svg>`;host.innerHTML=s;
+  const ms=months();
+  $("flowMonths").innerHTML=ms.map(k=>{const ev=W.filter(e=>ym(e.date)===k),d=ev.filter(e=>e.st==="Done").length,p=ev.length?Math.round(d/ev.length*100):0,l=ev.filter(e=>late2(e,t)).length;
+    return `<div class="fm"><b>${MN[+k.slice(5)-1]} ${k.slice(0,4)}</b><span class="fmb"><i style="width:${p}%"></i></span><span>${d}/${ev.length} done · ${p}%${l?` · <em>${l} overdue</em>`:""}</span></div>`;}).join("");
+}
+function late2(e,t){return e.type!=="Blocked"&&e.st!=="Done"&&e.date<t;}
+document.addEventListener("click",ev=>{const g=ev.target.closest("[data-flow]");if(!g)return;const [k,i]=g.dataset.flow.split(":");
+  pf={m:"all",o:"all",t:k==="field"?"Field Visit":k==="aic"?"AIC Visit":"CME / Talk",s:i==="2"?"done":"pending"};showTab("plan");plan();});
+
 function addedBtn(){const n=D.filter(e=>e.added).length,b=$("delAdded");b.hidden=!n;if(b.dataset.sure!=="1")b.textContent=`Delete added events (${n})`;}
-function all(){addedBtn();hdr();tiles();cal();snap();day();up();plan();stat();agenda();aic();window.claude?.hot?.snapshot?.(()=>st);}
+function all(){addedBtn();hdr();tiles();cal();snap();day();up();plan();stat();flowMap();agenda();aic();window.claude?.hot?.snapshot?.(()=>st);}
 
 /* editing */
 $("fType").innerHTML=Object.keys(C).map(t=>`<option>${t}</option>`).join("");
