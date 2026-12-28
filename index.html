@@ -223,7 +223,7 @@ input[type=checkbox]{width:1.3rem;height:1.3rem;min-height:0}
 #dtip{position:fixed;z-index:40;max-width:20rem;background:var(--ink);color:var(--bg);padding:.5rem .7rem;border-radius:.6rem;font-size:.85rem;line-height:1.35;pointer-events:none;box-shadow:0 .4rem 1.2rem #0003}
 #dtip b{display:block;margin-bottom:.2rem}#dtip div+div{margin-top:.15rem}
 [hidden]{display:none!important}
-.flow-w{overflow-x:auto}.flow-w #flowSvg{min-width:760px}
+.flow-w{overflow-x:auto}.flow-w #flowSvg{min-width:640px;max-width:900px;margin:0 auto}
 .flowsec .stn:hover circle{filter:brightness(.95);stroke-width:8}
 .fms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.7rem;margin-top:.6rem}
 .fm{background:var(--chip);border-radius:.8rem;padding:.6rem .8rem;display:grid;gap:.3rem;font-size:.85rem}
@@ -254,14 +254,14 @@ input[type=checkbox]{width:1.3rem;height:1.3rem;min-height:0}
 .fa-none{padding:.6rem 0;font-weight:700;color:#2e9e5b}.fa-more{font-size:.82rem;padding-top:.3rem}.fa-more button{all:unset;cursor:pointer;color:var(--brand);font-weight:700;text-decoration:underline}
 .croom{margin-top:.9rem;border-radius:1.1rem;padding:.9rem;background:radial-gradient(120% 140% at 15% 0%,#1d3550 0%,#0e1826 55%,#0a111b 100%);color:#e8f1fb;box-shadow:inset 0 0 0 1px #ffffff14}
 .croomh{display:flex;gap:.7rem;align-items:baseline;flex-wrap:wrap;margin-bottom:.6rem}.croomh h3{margin:0;font-size:1.05rem;color:#fff}.croomh span{font-size:.8rem;color:#9fb3c8}
-.fbots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.7rem}
-.fbot{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:grid;grid-template-columns:4.4rem 1fr;gap:.2rem .7rem;align-items:center;padding:.6rem .75rem;border-radius:.9rem;background:linear-gradient(160deg,#ffffff12,#ffffff05);border:1px solid color-mix(in srgb,var(--bc) 55%,transparent);box-shadow:0 0 18px -6px var(--bc),inset 0 1px 0 #ffffff18;transition:transform .15s}
+.fbots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.55rem}
+.fbot{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:grid;grid-template-columns:3.4rem 1fr;gap:.15rem .6rem;align-items:center;padding:.45rem .65rem;border-radius:.9rem;background:linear-gradient(160deg,#ffffff12,#ffffff05);border:1px solid color-mix(in srgb,var(--bc) 55%,transparent);box-shadow:0 0 18px -6px var(--bc),inset 0 1px 0 #ffffff18;transition:transform .15s}
 .fbot:hover,.fbot:focus-visible{transform:translateY(-2px);box-shadow:0 0 26px -4px var(--bc),inset 0 1px 0 #ffffff22}
 .fbot svg{grid-row:span 3;filter:drop-shadow(0 4px 8px #0008)}
 .fbot b{font-size:.98rem;color:#fff}.fbot span{font-size:.78rem;color:#a9bccf;line-height:1.3}
 .fbot em{justify-self:start;display:inline-flex;align-items:center;gap:.4rem;font-style:normal;font-weight:700;font-size:.8rem;color:#fff;background:#ffffff10;border:1px solid color-mix(in srgb,var(--bc) 70%,transparent);padding:.18rem .6rem;border-radius:1rem;box-shadow:0 0 10px -3px var(--bc)}
 .fbot em i{width:.5rem;height:.5rem;border-radius:50%;background:var(--bc);box-shadow:0 0 8px var(--bc);animation:fbp 1.4s infinite}
-.fbot .wire{position:absolute;left:4.6rem;top:.9rem;bottom:.9rem;width:2px;border-radius:2px;background:linear-gradient(var(--bc),transparent);box-shadow:0 0 8px var(--bc);opacity:.8}
+.fbot .wire{position:absolute;left:3.75rem;top:.9rem;bottom:.9rem;width:2px;border-radius:2px;background:linear-gradient(var(--bc),transparent);box-shadow:0 0 8px var(--bc);opacity:.8}
 @keyframes fbp{50%{opacity:.25}}
 
 #nextDr hr{border:0;border-top:1px solid rgba(255,255,255,.35);margin:.5rem 0}
@@ -720,7 +720,7 @@ function flowMap(){
   const path=y=>`M70,200 C125,200 125,${y} 180,${y} L820,${y} C875,${y} 875,200 930,200`;
   const pill=(txt,col,dur,beg,y,dot)=>{const w=Math.round(txt.length*6.6+34);return `<g class="pill"><rect x="${-w/2}" y="-12" width="${w}" height="24" rx="12" style="fill:${col}"/><circle cx="${-w/2+13}" cy="0" r="4" fill="#fff"><animate attributeName="opacity" values="1;.25;1" dur="1.6s" repeatCount="indefinite"/></circle><text x="${-w/2+23}" y="4.5" fill="#fff" font-size="12.5" font-weight="700">${esc(txt)}</text><animateMotion dur="${dur}s" begin="${beg}s" repeatCount="indefinite" path="${path(y)}" keyPoints="0;1" keyTimes="0;1" calcMode="linear"/></g>`;};
   const badge=(x,y,txt,col)=>{const w=Math.round(txt.length*6.4+34);return `<g transform="translate(${x},${y})"><rect x="${-w/2}" y="-12" width="${w}" height="24" rx="12" fill="#1d1b2b"/><circle cx="${-w/2+13}" cy="0" r="4.5" style="fill:${col}"><animate attributeName="opacity" values="1;.2;1" dur="1.4s" repeatCount="indefinite"/></circle><text x="${-w/2+23}" y="4.5" fill="#fff" font-size="12.5" font-weight="700">${esc(txt)}</text></g>`;};
-  const bot=(x,y,col,id)=>window.gBot(x,y,col,id);
+  const bot=(x,y,col,id)=>window.gBot(x,y,col,id,.7);
   let s=`<svg viewBox="0 0 1000 400" role="img" aria-label="Process map of the visit plan" style="width:100%;height:auto;font-family:Calibri,Carlito,sans-serif">`;
   lanes.forEach(L=>{s+=`<path d="${path(L.y)}" fill="none" style="stroke:${L.col}" stroke-width="9" stroke-linecap="round" opacity=".9"/>`;});
   lanes.forEach((L,li)=>{
@@ -738,8 +738,8 @@ function flowMap(){
   });
   s+=`<g><circle cx="70" cy="200" r="30" style="fill:var(--brand)"/><text x="70" y="206" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">${W.length}</text><text x="70" y="250" text-anchor="middle" font-size="14" font-weight="700" fill="#1d1b2b">Plan</text></g>`;
   s+=`<g><circle cx="930" cy="200" r="30" fill="#2e9e5b"/><text x="930" y="206" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">${pc}%</text><text x="930" y="250" text-anchor="middle" font-size="14" font-weight="700" fill="#1d1b2b">Complete</text></g>`;
-  s+=bot(70,128,"var(--brand)",0)+bot(930,128,"#2e9e5b",4);
-  lanes.forEach((L,i)=>{s+=bot(800,L.y-50,L.col,i+1);});
+  s+=bot(70,142,"var(--brand)",0)+bot(930,142,"#2e9e5b",4);
+  lanes.forEach((L,i)=>{s+=bot(805,L.y-38,L.col,i+1);});
   s+=`</svg>`;host.innerHTML=s;
   flowExtras(W,t,lanes,ST,pc);
   const ms=months();
@@ -747,7 +747,7 @@ function flowMap(){
     return `<div class="fm"><b>${MN[+k.slice(5)-1]} ${k.slice(0,4)}</b><span class="fmb"><i style="width:${p}%"></i></span><span>${d}/${ev.length} done · ${p}%${l?` · <em>${l} overdue</em>`:""}</span></div>`;}).join("");
 }
 /* glossy helper bots */
-window.gBot=(x,y,col,id)=>{const d=(id*.37).toFixed(2);return `<g transform="translate(${x},${y})" filter="url(#gbS)"><g><animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="2.6s" begin="${d}s" repeatCount="indefinite"/>
+window.gBot=(x,y,col,id,k=1)=>{const d=(id*.37).toFixed(2);return `<g transform="translate(${x},${y}) scale(${k})" filter="url(#gbS)"><g><animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="2.6s" begin="${d}s" repeatCount="indefinite"/>
 <line x1="0" y1="-29" x2="0" y2="-36" stroke="#c9d2dc" stroke-width="2.2"/><circle cx="0" cy="-38" r="3.4" style="fill:${col}" filter="url(#gbG)"><animate attributeName="opacity" values="1;.35;1" dur="1.3s" repeatCount="indefinite"/></circle>
 <ellipse cx="-10" cy="22" rx="4.5" ry="7" fill="url(#gbW)" stroke="#c3ccd6" stroke-width=".8"/><ellipse cx="10" cy="22" rx="4.5" ry="7" fill="url(#gbW)" stroke="#c3ccd6" stroke-width=".8"/>
 <rect x="-14" y="9" width="28" height="22" rx="10" fill="url(#gbW)" stroke="#c3ccd6" stroke-width=".8"/>
@@ -786,7 +786,7 @@ function flowExtras(W,t,lanes,ST,pc){
     ["cme","CME bot","var(--ora)","Tracks CMEs and talks until delivered.",`${cm.filter(e=>e.st==="Done").length}/${cm.length} delivered`],
     ["late","Alert bot","var(--red)","Flags anything past its date, not done.",lt.length?`${lt.length} overdue – escalate`:"All clear"],
     ["done","Progress bot","#2e9e5b","Keeps the overall % live for everyone.",`${pc}% complete`]];
-  $("flowBots").innerHTML=B.map(([k,n,c,d,v],i)=>`<button class="fbot" data-bgo="${k}" style="--bc:${c}"><svg viewBox="-34 -46 68 84" width="70" height="86" aria-hidden="true">${window.gBot(0,0,c,i)}</svg><span class="wire"></span><b>${n}</b><span>${d}</span><em><i></i>${esc(v)}</em></button>`).join("");
+  $("flowBots").innerHTML=B.map(([k,n,c,d,v],i)=>`<button class="fbot" data-bgo="${k}" style="--bc:${c}"><svg viewBox="-34 -46 68 84" width="52" height="64" aria-hidden="true">${window.gBot(0,0,c,i)}</svg><span class="wire"></span><b>${n}</b><span>${d}</span><em><i></i>${esc(v)}</em></button>`).join("");
 }
 document.addEventListener("click",ev=>{
   const c=ev.target.closest("[data-conf]");if(c){const e=D.find(x=>String(x.id)===c.dataset.conf);if(e){e.st="Confirmed";save();all();}return;}
