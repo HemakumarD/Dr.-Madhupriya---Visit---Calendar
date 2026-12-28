@@ -7,7 +7,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   initializeFirestore, persistentLocalCache, collection, doc, onSnapshot, setDoc, deleteDoc,
-  addDoc, serverTimestamp, query, orderBy, limit, writeBatch
+  addDoc, serverTimestamp, query, orderBy, limit, writeBatch, getDoc
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const $ = id => document.getElementById(id);
@@ -48,9 +48,32 @@ css.textContent = `
 .logs .act{display:inline-block;padding:.05rem .5rem;border-radius:1rem;font-size:.74rem;font-weight:700;color:#fff;background:var(--gray)}
 .logs .act.open{background:var(--blue)}.logs .act.add{background:var(--teal)}.logs .act.edit{background:var(--gold);color:#1d1b2b}
 .logs .act.delete{background:var(--red)}.logs .act.done,.logs .act.undone{background:#2e9e5b}.logs .act.joint{background:var(--pur)}
-.logs .act.import,.logs .act.restore{background:var(--mag)}
+.logs .act.import,.logs .act.restore,.logs .act.file-add,.logs .act.file-delete{background:var(--mag)}
 .logs .ch{color:var(--mute);font-size:.78rem}
 .logs .lf{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.4rem}
+
+#fbFiles .ff{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center;margin:.5rem 0}
+#fbFiles .fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,11rem),1fr));gap:.8rem}
+#fbFiles .fc{all:unset;cursor:pointer;display:block;border:1px solid var(--line);border-radius:.8rem;overflow:hidden;background:var(--card);box-shadow:0 .2rem .6rem #0001}
+#fbFiles .fc:hover{box-shadow:0 .4rem 1rem #0002}
+#fbFiles .th{aspect-ratio:4/3;background:var(--chip);display:grid;place-items:center;overflow:hidden}
+#fbFiles .th img{width:100%;height:100%;object-fit:cover}
+#fbFiles .th .lk{font-size:2rem}
+#fbFiles .cap{padding:.5rem .6rem}#fbFiles .cap b{display:block;font-size:.9rem;line-height:1.2}
+#fbFiles .cap .m{font-size:.74rem;color:var(--mute)}
+#fbFiles .k{display:inline-block;margin-top:.3rem;font-size:.68rem;font-weight:700;color:#fff;border-radius:1rem;padding:.05rem .5rem;background:var(--teal)}
+#fbFiles .k.brochure{background:var(--blue)}#fbFiles .k.cme{background:var(--ora)}#fbFiles .k.ticket{background:var(--pur)}
+#fbFiles .empty2{padding:1rem;color:var(--mute)}
+#fileDlg{position:fixed;inset:0;z-index:95;background:#000a;display:grid;place-items:center;padding:1rem}
+#fileDlg[hidden]{display:none}
+#fileDlg .fb{background:var(--card);color:var(--ink);border-radius:1rem;padding:1.1rem;width:min(30rem,100%);max-height:92vh;overflow:auto}
+#fileDlg .fb.big{width:min(60rem,100%)}
+#fileDlg img{max-width:100%;max-height:72vh;display:block;margin:0 auto;border-radius:.4rem}
+#fileDlg label{display:grid;gap:.25rem;font-size:.8rem;font-weight:700;margin-bottom:.6rem}
+#fileDlg input,#fileDlg select{font:inherit;padding:.45rem .6rem;border:1px solid var(--line);border-radius:.55rem;background:var(--chip);color:inherit}
+#fileDlg .acts3{display:flex;gap:.5rem;justify-content:flex-end;flex-wrap:wrap;margin-top:.6rem}
+#fileDlg .seg{display:flex;gap:.4rem;margin-bottom:.6rem}
+#fileDlg .hint2{font-size:.8rem;color:var(--mute);margin:.2rem 0 .6rem}
 body.role-viewer #addB,body.role-viewer .chk,body.role-viewer [data-id],body.role-viewer [data-del],body.role-viewer [data-joint],
 body.role-viewer [data-new],body.role-viewer [data-newjoint],body.role-viewer #addAic,body.role-viewer .ac .ctl input,body.role-viewer .ac .ctl select,
 body:not(.role-admin) #resB,body:not(.role-admin) #delAdded{display:none!important}
@@ -196,7 +219,7 @@ function stop() {
   unsubs.forEach(u => u()); unsubs = []; ready = false; me = null; role = null; last = new Map();
   document.body.classList.remove("role-admin", "role-editor", "role-viewer");
   document.querySelector(".who")?.remove(); $("signOutB")?.remove(); $("chPwB")?.remove(); $("impBar")?.remove();
-  document.querySelector('[data-tabbtn="logs"]')?.remove(); document.querySelector('[data-tab="logs"]')?.remove();
+  document.querySelector('[data-tabbtn="logs"]')?.remove(); document.querySelector('[data-tab="logs"]')?.remove(); $("fbFiles")?.remove(); $("fileDlg")?.remove();
 }
 
 function start(user) {
@@ -230,6 +253,7 @@ function start(user) {
   }, err => say("Couldn't load the plan: " + (err.code || err.message))));
 
   if (role === "admin") logsUI();
+  filesUI();
 }
 
 window.__sync = D => {
@@ -303,7 +327,7 @@ function logsUI() {
   }, err => { $("logB").innerHTML = `<tr><td colspan="5">Couldn't load the log (${esc(err.code || "error")}).</td></tr>`; }));
 }
 const when = l => l.t?.toDate ? l.t.toDate().toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "just now";
-const WHAT = { open: "Opened app", add: "Added", edit: "Edited", delete: "Deleted", done: "Marked done", undone: "Un-marked done", joint: "Joint change", import: "Loaded plan", restore: "Restored" };
+const WHAT = { open: "Opened app", add: "Added", edit: "Edited", delete: "Deleted", done: "Marked done", undone: "Un-marked done", joint: "Joint change", import: "Loaded plan", restore: "Restored", "file-add": "Attached file", "file-delete": "Removed file" };
 function drawLogs() {
   const L = logRows.filter(l => logFilter === "all" || (logFilter === "open" ? l.action === "open" : l.action !== "open"));
   const tc = $("tc-logs"); if (tc) tc.textContent = logRows.filter(l => l.action !== "open").length;
@@ -322,4 +346,124 @@ async function restore(logId, btn) {
     else if (l.before) { const b = clean(l.before); await setDoc(doc(db, "events", id), b); await log("restore", id, nowJ, b); }
     say("Restored.");
   } catch (err) { say("Couldn't restore (" + (err.code || "error") + ")."); }
+}
+
+/* ---------- Files & tickets (shared attachments) ---------- */
+let files = [], fFilter = "all";
+const KINDS = { flyer: "Flyer", brochure: "Brochure", cme: "CME invite", ticket: "Ticket" };
+function filesUI() {
+  if ($("fbFiles")) return;
+  const sec = document.createElement("section");
+  sec.className = "card"; sec.id = "fbFiles"; sec.dataset.tab = "files";
+  sec.hidden = document.querySelector('[data-tabbtn="files"]')?.getAttribute("aria-selected") !== "true";
+  sec.innerHTML = `<div style="display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap;align-items:center"><div><h2 style="margin:0">Flyers, brochures, CME invites &amp; tickets</h2>
+    <div class="hint" style="margin:.1rem 0 0">Shared with Hemakumar, Deepan and Dr. Madhupriya. Tap one to view it full size.</div></div>
+    <button class="chip add" id="fAdd">+ Attach file</button></div>
+    <div class="ff" id="fF"></div><div class="fg" id="fG"><div class="empty2">Loading…</div></div>`;
+  ($("flySec") || document.querySelector(".note")).before(sec);
+  const dlg = document.createElement("div"); dlg.id = "fileDlg"; dlg.hidden = true; document.body.appendChild(dlg);
+  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.hidden = true; });
+  sec.addEventListener("click", e => {
+    const f = e.target.closest("[data-ff]"); if (f) { fFilter = f.dataset.ff; drawFiles(); return; }
+    const c = e.target.closest("[data-fid]"); if (c) { viewFile(c.dataset.fid); return; }
+    if (e.target.closest("#fAdd")) addFile();
+  });
+  unsubs.push(onSnapshot(collection(db, "files"), snap => {
+    files = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => String(b.date || b.atIso || "").localeCompare(String(a.date || a.atIso || "")));
+    drawFiles();
+  }, err => { $("fG").innerHTML = `<div class="empty2">Couldn't load files (${esc(err.code || "error")}).</div>`; }));
+}
+function drawFiles() {
+  const n = k => files.filter(f => k === "all" || f.kind === k).length;
+  $("fF").innerHTML = [["all", "All"], ...Object.entries(KINDS).map(([k, v]) => [k, v + (k === "cme" ? "s" : "s")])]
+    .map(([k, l]) => `<button class="chip" data-ff="${k}" aria-pressed="${k === fFilter}">${esc(l)} · ${n(k)}</button>`).join("");
+  const L = files.filter(f => fFilter === "all" || f.kind === fFilter);
+  $("fG").innerHTML = L.length ? L.map(f => `<button class="fc" data-fid="${esc(f.id)}"><div class="th">${f.type === "image" && f.thumb ? `<img src="${esc(f.thumb)}" alt="${esc(f.title)}" loading="lazy">` : `<span class="lk">🔗</span>`}</div>
+    <div class="cap"><b>${esc(f.title)}</b><div class="m">${f.date ? esc(new Date(f.date + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })) + " · " : ""}${esc(String(f.by || "").split("@")[0])}</div>
+    <span class="k ${esc(f.kind)}">${esc(KINDS[f.kind] || f.kind)}</span></div></button>`).join("")
+    : `<div class="empty2">Nothing here yet. Use + Attach file to add a flyer, brochure, CME invite or ticket.</div>`;
+}
+const loadImg = file => new Promise((res, rej) => { const u = URL.createObjectURL(file), i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("This picture type can't be read. Please use a JPG or PNG.")); i.src = u; });
+function shrink(img, maxSide, maxChars) {
+  let side = maxSide, q = 0.85, out = "";
+  for (let i = 0; i < 12; i++) {
+    const r = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * r); c.height = Math.round(img.naturalHeight * r);
+    const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+    out = c.toDataURL("image/jpeg", q);
+    if (out.length <= maxChars) return out;
+    if (q > 0.55) q -= 0.1; else side = Math.round(side * 0.8);
+  }
+  return out.length <= maxChars ? out : null;
+}
+function addFile() {
+  const d = $("fileDlg");
+  d.innerHTML = `<div class="fb"><h2 style="margin:0 0 .6rem">Attach a file</h2>
+    <div class="seg"><button class="chip" data-mode="img" aria-pressed="true">Picture (JPG/PNG)</button><button class="chip" data-mode="link" aria-pressed="false">OneDrive / SharePoint link</button></div>
+    <div id="mImg"><label>Picture<input type="file" id="fFile" accept="image/*"></label><div class="hint2">Photos of tickets, flyers and invites. The app shrinks them to save space. For PDFs, use the link option.</div></div>
+    <div id="mLink" hidden><label>Link (starts with https://)<input type="url" id="fUrl" placeholder="https://apollohospitals-my.sharepoint.com/…"></label><div class="hint2">In OneDrive, choose Share → Copy link, then paste it here.</div></div>
+    <label>Title<input id="fTitle" placeholder="e.g. Ongole CME invite"></label>
+    <label>Type<select id="fKind">${Object.entries(KINDS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></label>
+    <label>Event date (optional)<input type="date" id="fDate"></label>
+    <div class="msg" id="fMsg" style="font-size:.85rem;color:var(--red);min-height:1.1rem"></div>
+    <div class="acts3"><button class="chip" id="fCancel">Cancel</button><button class="chip add" id="fSave">Save</button></div></div>`;
+  d.hidden = false;
+  let mode = "img"; const m = t => { $("fMsg").textContent = t; };
+  d.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { mode = b.dataset.mode; d.querySelectorAll("[data-mode]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); $("mImg").hidden = mode !== "img"; $("mLink").hidden = mode !== "link"; });
+  $("fFile").onchange = () => { const f = $("fFile").files[0]; if (f && !$("fTitle").value) $("fTitle").value = f.name.replace(/\.[^.]+$/, ""); if (f && f.type === "application/pdf") m("PDFs are too big to store for free. Upload it to OneDrive and use the link option."); else m(""); };
+  $("fCancel").onclick = () => { d.hidden = true; };
+  $("fSave").onclick = async () => {
+    const title = $("fTitle").value.trim(), kind = $("fKind").value, date = $("fDate").value || "";
+    if (!title) return m("Please add a title.");
+    const id = "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const meta = { title, kind, date, by: lc(me.email), at: serverTimestamp(), atIso: new Date().toISOString() };
+    $("fSave").disabled = true;
+    try {
+      if (mode === "link") {
+        const url = $("fUrl").value.trim();
+        if (!/^https:\/\/\S+$/i.test(url)) { $("fSave").disabled = false; return m("Paste a link that starts with https://"); }
+        await setDoc(doc(db, "files", id), { ...meta, type: "link", url });
+      } else {
+        const f = $("fFile").files[0];
+        if (!f) { $("fSave").disabled = false; return m("Choose a picture first."); }
+        if (!/^image\//.test(f.type)) { $("fSave").disabled = false; return m("That isn't a picture. For PDFs, use the link option."); }
+        m("Preparing picture…");
+        const img = await loadImg(f);
+        const full = shrink(img, 2000, 900000), thumb = shrink(img, 420, 60000);
+        if (!full || !thumb) { $("fSave").disabled = false; return m("This picture is too large even after shrinking. Try a smaller one."); }
+        m("Saving…");
+        await setDoc(doc(db, "blobs", id), { data: full });
+        await setDoc(doc(db, "files", id), { ...meta, type: "image", thumb });
+      }
+      log("file-add", "", null, { act: title + " (" + (KINDS[kind] || kind) + ")", date });
+      d.hidden = true; say("Attached. Everyone on the team can see it now.");
+    } catch (err) { $("fSave").disabled = false; m("Couldn't save (" + (err.code || err.message || "error") + ")."); }
+  };
+}
+async function viewFile(id) {
+  const f = files.find(x => x.id === id); if (!f) return;
+  const d = $("fileDlg");
+  d.innerHTML = `<div class="fb big"><div id="fBody" style="min-height:8rem;display:grid;place-items:center">${f.type === "image" ? `<img src="${esc(f.thumb)}" alt="">` : ""}</div>
+    <div style="margin-top:.6rem"><b>${esc(f.title)}</b> <span class="hint">${esc(KINDS[f.kind] || f.kind)}${f.date ? " · " + esc(f.date) : ""} · added by ${esc(String(f.by || "").split("@")[0])}</span></div>
+    <div class="acts3">${f.type === "link" ? `<a class="chip add" href="${esc(f.url)}" target="_blank" rel="noopener">Open link</a>` : `<a class="chip" id="fOpen" target="_blank" rel="noopener" hidden>Open full size</a>`}
+    <button class="chip" id="fDel">Delete</button><button class="chip" id="fClose">Close</button></div></div>`;
+  d.hidden = false;
+  $("fClose").onclick = () => { d.hidden = true; };
+  if (role === "viewer") $("fDel").hidden = true;
+  $("fDel").onclick = async () => {
+    const b = $("fDel"); if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Click again to delete"; return; }
+    try { await deleteDoc(doc(db, "files", id)); if (f.type === "image") await deleteDoc(doc(db, "blobs", id)).catch(() => {}); log("file-delete", "", { act: f.title + " (" + (KINDS[f.kind] || f.kind) + ")", date: f.date }, null); d.hidden = true; say("Removed."); }
+    catch (err) { say("Couldn't delete (" + (err.code || "error") + ")."); }
+  };
+  if (f.type === "image") {
+    try {
+      const snap = await getDoc(doc(db, "blobs", id));
+      const data = snap.exists() ? snap.data().data : null;
+      if (data && $("fBody")) {
+        $("fBody").innerHTML = `<img src="${esc(data)}" alt="${esc(f.title)}">`;
+        const o = $("fOpen"); if (o) { o.hidden = false; o.onclick = e => { e.preventDefault(); const w = window.open(); if (w) { w.document.title = f.title; w.document.body.style.margin = "0"; const im = w.document.createElement("img"); im.src = data; im.style.maxWidth = "100%"; w.document.body.appendChild(im); } }; }
+      }
+    } catch (err) { say("Couldn't load the full picture (" + (err.code || "error") + ")."); }
+  }
 }
