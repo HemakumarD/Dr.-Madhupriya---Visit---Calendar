@@ -188,7 +188,7 @@ if (!cfg || !cfg.apiKey) {
 
 /* ---------- shared plan sync ---------- */
 let me = null, role = null, ready = false, last = new Map(), unsubs = [], started = "";
-const FIELDS = ["id", "date", "slot", "act", "loc", "type", "own", "dr", "focus", "st", "added", "prevSt", "solo", "moved", "why"];
+const FIELDS = ["id", "date", "slot", "act", "loc", "type", "own", "dr", "focus", "st", "added", "prevSt", "solo", "moved", "why", "leave"];
 const clean = e => { const o = {}; for (const k of FIELDS) if (e[k] !== undefined && e[k] !== null) o[k] = e[k]; o.dr = !!o.dr; return o; };
 const canon = o => JSON.stringify(o, Object.keys(o).sort());
 const LABEL = { date: "Date", why: "Reason", slot: "Slot", act: "Activity", loc: "Place", type: "Type", own: "Manager", dr: "Dr. joins", focus: "Focus", st: "Status" };
