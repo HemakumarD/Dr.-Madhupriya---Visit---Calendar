@@ -224,6 +224,23 @@ input[type=checkbox]{width:1.3rem;height:1.3rem;min-height:0}
 #dtip b{display:block;margin-bottom:.2rem}#dtip div+div{margin-top:.15rem}
 [hidden]{display:none!important}
 .flow-w{overflow-x:auto}.flow-w #flowSvg{min-width:640px;max-width:900px;margin:0 auto}
+.flowsec{position:relative}
+#botStage{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:4}
+.rb{position:absolute;width:52px;height:64px;transition:left 2.8s cubic-bezier(.45,.05,.35,1),top 2.8s cubic-bezier(.45,.05,.35,1);pointer-events:auto;cursor:pointer;filter:drop-shadow(0 6px 8px #0004)}
+.rb svg{width:52px;height:64px;display:block}.rb.walk svg{animation:rbw .45s ease-in-out infinite alternate}
+@keyframes rbw{from{transform:rotate(-6deg) translateY(0)}to{transform:rotate(6deg) translateY(-3px)}}
+.rb .nm{position:absolute;left:50%;top:62px;transform:translateX(-50%);font-size:.62rem;font-weight:800;white-space:nowrap;color:#fff;background:var(--bc);border-radius:1rem;padding:0 .4rem;opacity:.92}
+.rb .bub{position:absolute;bottom:70px;left:50%;transform:translateX(-50%) scale(.6);opacity:0;transition:.25s;min-width:10rem;max-width:15rem;background:#fff;color:#1d1b2b;border:2px solid var(--bc);border-radius:.9rem;padding:.4rem .6rem;font-size:.78rem;line-height:1.3;font-weight:600;box-shadow:0 .4rem 1rem #0003;pointer-events:none}
+.rb .bub::after{content:"";position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);border:7px solid transparent;border-top-color:var(--bc);border-bottom:0}
+.rb .bub.on{opacity:1;transform:translateX(-50%) scale(1)}
+.rb.edgeR .bub{left:auto;right:-6px;transform:scale(.6)}.rb.edgeR .bub.on{transform:scale(1)}.rb.edgeR .bub::after{left:auto;right:18px;transform:none}
+.rb.edgeL .bub{left:-6px;transform:scale(.6)}.rb.edgeL .bub.on{transform:scale(1)}.rb.edgeL .bub::after{left:18px;transform:none}
+.rb.top .bub{bottom:auto;top:84px}.rb.top .bub::after{bottom:auto;top:-8px;border-top-color:transparent;border-bottom:7px solid var(--bc)}
+.rbtn{font:inherit;font-size:.78rem;font-weight:700;border-radius:2rem;padding:.25rem .7rem;cursor:pointer;border:1px solid #ffffff40;background:#ffffff14;color:#fff}
+.bchat{margin-top:.8rem;border-top:1px solid #ffffff1f;padding-top:.6rem}.bchath{font-weight:800;color:#fff;font-size:.9rem;margin-bottom:.35rem}.bchath span{font-weight:400;color:#9fb3c8;font-size:.78rem}
+#botChat{display:grid;gap:.3rem}.bcl{display:grid;grid-template-columns:auto auto 1fr;gap:.5rem;align-items:baseline;font-size:.82rem;color:#d8e6f5;animation:bci .4s ease}
+.bcl time{color:#7f95ad;font-size:.72rem}.bcl b{color:var(--bc);white-space:nowrap}@keyframes bci{from{opacity:0;transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){.rb{transition:none}.rb.walk svg{animation:none}}
 .flowsec .stn:hover circle{filter:brightness(.95);stroke-width:8}
 .fms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.7rem;margin-top:.6rem}
 .fm{background:var(--chip);border-radius:.8rem;padding:.6rem .8rem;display:grid;gap:.3rem;font-size:.85rem}
@@ -439,14 +456,15 @@ input[type=checkbox]{width:1.3rem;height:1.3rem;min-height:0}
 </section>
 
 
-<section class="card flowsec" data-tab="flow">
+<section class="card flowsec" data-tab="flow"><div id="botStage" aria-hidden="true"></div>
   <h2 style="margin:0">Process map</h2>
   <div class="hint" style="margin:.1rem 0 .4rem">Every activity travels left to right: planned → confirmed → done. <span id="flowWho"></span></div>
 
   <div class="fstats" id="flowStats"></div>
   <div class="fact"><div class="facth"><h3>Needs action</h3><span class="hint" id="factN"></span></div><div id="flowAct"></div></div>
   <div class="flow-w"><div id="flowSvg"></div></div>
-  <div class="croom"><div class="croomh"><h3>Helpers on duty</h3><span>Live watchers built into the app · tap a helper to see its list</span></div><div class="fbots" id="flowBots"></div></div>
+  <div class="croom"><div class="croomh"><h3>Helpers on duty</h3><span>Live watchers built into the app · tap a helper to see its list</span><span style="flex:1"></span><button type="button" class="rbtn" id="roamB" aria-pressed="true">🤖 Roaming bots: On</button></div><div class="fbots" id="flowBots"></div>
+  <div class="bchat"><div class="bchath">💬 Bot chat <span>– the helpers check each other's work, live from the plan</span></div><div id="botChat"></div></div></div>
   <div class="fms" id="flowMonths"></div>
 </section>
 <section class="card plansec" data-tab="plan">
@@ -563,7 +581,7 @@ D.forEach((e,i)=>{e.id??=i+1;e.added??=e.id>SEED.length;if(/Deepan Kumar J/.test
 try{if(!localStorage.getItem("madhupriya-cal-mig2")){D.forEach(e=>{if(e.type==="AIC Visit"&&e.dr&&e.st==="Tentative")e.st="Awaiting AIC"});localStorage.setItem("madhupriya-cal-mig2","1")}}catch(e){}
 try{if(!localStorage.getItem("madhupriya-cal-plan5")){D=SEED.map((e,i)=>({...e,id:i+1,added:false}));localStorage.setItem("madhupriya-cal-plan5","1")}}catch(e){}
 let nid=Math.max(0,...D.map(e=>e.id))+1;
-window.__all=()=>{try{all()}catch(e){}};window.__ev=id=>D.find(x=>String(x.id)===String(id));window.__SEED=SEED.map((e,i)=>({...e,id:i+1,added:false}));window.__setD=a=>{D=a;nid=Math.max(0,...D.map(e=>+e.id||0))+1;all();};
+window.__all=()=>{try{all()}catch(e){}};window.__goDay=d=>{st.sel=d;st.ym=ym(d);showTab("overview");all();document.querySelector(".dayc")?.scrollIntoView({behavior:"smooth",block:"start"});};window.__ev=id=>D.find(x=>String(x.id)===String(id));window.__SEED=SEED.map((e,i)=>({...e,id:i+1,added:false}));window.__setD=a=>{D=a;nid=Math.max(0,...D.map(e=>+e.id||0))+1;all();};
 const save=()=>{D.sort((a,b)=>a.date.localeCompare(b.date)||order(a.slot)-order(b.slot));try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}window.__sync&&window.__sync(D);};
 const order=s=>["Full day","Morning","Afternoon","Evening","—"].indexOf(s);
 const MS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -607,7 +625,7 @@ function cal(){
 }
 const JO="Hemakumar D, Deepan Kumar R",isJ=e=>/Hemakumar/.test(e.own||"")&&/Deepan/.test(e.own||"");
 const mvTag=e=>{if(!e.moved||e.moved===e.date)return "";const d=new Date(e.moved+"T00:00:00"),lab=`${d.getDate()} ${MS[d.getMonth()]}`;return e.date>e.moved?`<span class="tag mvp" title="${esc(e.why||"")}">⏩ Postponed from ${lab}</span>`:`<span class="tag mvb" title="${esc(e.why||"")}">⏪ Preponed from ${lab}</span>`;};
-const tags=e=>`${mvTag(e)}${isJ(e)?'<span class="tag jt">Joint visit</span>':''}${e.added?'<span class="tag added">Added by you</span>':''}<span class="st ${esc(e.st)}">${esc(e.st)}</span><span class="tag">${esc(e.own)}</span>${e.dr?'<span class="tag drj">With Dr. Madhupriya</span>':""}`;
+const tags=e=>`${(window.__mailByDate||{})[e.date]&&e.dr?`<span class="tag" style="background:light-dark(#d9f5ee,#123a32);color:light-dark(#0b6b55,#8fe3cc);font-weight:700" title="Mails in the bulletin for this date">✉ ${(window.__mailByDate||{})[e.date]} mail${(window.__mailByDate||{})[e.date]>1?"s":""}</span>`:""}${mvTag(e)}${isJ(e)?'<span class="tag jt">Joint visit</span>':''}${e.added?'<span class="tag added">Added by you</span>':''}<span class="st ${esc(e.st)}">${esc(e.st)}</span><span class="tag">${esc(e.own)}</span>${e.dr?'<span class="tag drj">With Dr. Madhupriya</span>':""}`;
 function day(){
   const ev=list().filter(e=>e.date===st.sel);
   $("dayT").textContent="Plan for "+fmt(st.sel);
@@ -690,7 +708,7 @@ function stat(){
   $("kpis").innerHTML=[["Activities",W.length,`${months().length} months planned`,""],["Completed",pc+"%",`${dn} of ${W.length} done`,pc===100?"ok":""],["Overdue",lt,lt?"past date, not done":"nothing overdue",lt?"warn":"ok"],["AIC dates",A.length,`${aw} awaiting AIC team`,aw?"amb":"ok"],["Doctor days",drd,"with Dr. Madhupriya",""],["Joint visits",jn,"Hemakumar + Deepan",""]].map(([l,v,s,c,sm])=>`<div class="kpi ${c}"><div class="l">${l}</div><div class="v${sm?" sm":""}">${esc(v)}</div><div class="s" title="${esc(s)}">${esc(s)}</div></div>`).join("");
   $("tc-plan").textContent=W.length;$("tc-aic").textContent=aw?`${aw} awaiting`:A.length;
 }
-const TABS=["overview","flow","plan","aic","pts","files","logs"];
+const TABS=["overview","flow","plan","aic","pts","mail","files","logs"];
 function showTab(t){const tb=TABS.includes(t)?t:"overview";document.querySelectorAll("[data-tab]").forEach(s=>s.hidden=s.dataset.tab!==tb);document.querySelectorAll("[data-tabbtn]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tabbtn===tb)));try{localStorage.setItem("madhupriya-cal-tab",tb)}catch(e){}}
 document.addEventListener("click",ev=>{
   const tb=ev.target.closest("[data-tabbtn]");if(tb){showTab(tb.dataset.tabbtn);return;}
@@ -797,6 +815,8 @@ function flowExtras(W,t,lanes,ST,pc){
     ["late","Alert bot","var(--red)","Flags anything past its date, not done.",lt.length?`${lt.length} overdue – escalate`:"All clear"],
     ["done","Progress bot","#2e9e5b","Keeps the overall % live for everyone.",`${pc}% complete`],
     ["pts","Conversion bot","var(--mag)","Follows every OP patient until admitted, discharged and billed.",window.__ptDue?(window.__ptDue().length?`${window.__ptDue().length} follow-up${window.__ptDue().length>1?"s":""} pending`:"All patients up to date"):"Sign in to see patients"]];
+  window.__roamInit&&window.__roamInit();
+  window.__botFacts={nx,fl,ai,cm,aw,lt,pc,t,P,A,dd,fd,PBE:window.__ptByEv||{},FBE:window.__fileByEv||{}};
   $("flowBots").innerHTML=B.map(([k,n,c,d,v],i)=>`<button class="fbot" data-bgo="${k}" style="--bc:${c}"><svg viewBox="-34 -46 68 84" width="52" height="64" aria-hidden="true">${window.gBot(0,0,c,i)}</svg><span class="wire"></span><b>${n}</b><span>${d}</span><em><i></i>${esc(v)}</em></button>`).join("");
 }
 document.addEventListener("click",ev=>{
@@ -810,6 +830,51 @@ document.addEventListener("click",ev=>{
   if(k==="pts"){window.__ptFilter&&window.__ptFilter("due");showTab("pts");return;}
   if(k==="plan"){const t=todayS(),nx=list().filter(e=>e.type!=="Blocked"&&e.st!=="Done"&&e.date>=t).sort((a,b)=>a.date.localeCompare(b.date))[0];if(nx){st.sel=nx.date;st.ym=ym(nx.date);}showTab("overview");all();return;}
   pf={...base,...(k==="field"?{t:"Field Visit",s:"pending"}:k==="cme"?{t:"CME / Talk",s:"pending"}:k==="late"?{s:"late"}:{s:"done"})};showTab("plan");plan();});
+/* roaming, talking helper bots */
+(()=>{
+  const BOTS={plan:["Planner","var(--brand)"],field:["Field bot","var(--teal)"],aic:["AIC chaser","var(--blue)"],cme:["CME bot","var(--ora)"],late:["Alert bot","var(--red)"],done:["Progress","#2e9e5b"],pts:["Conversion","var(--mag)"]};
+  const SLOTS=[[1,19],[24,18],[50,18],[76,18],[96,19],[1,34],[96,34],[1,50],[24,53],[50,53],[76,53],[96,50]];
+  let on=true,els={},busy=false,timer=null,turn=0;
+  try{on=localStorage.getItem("acc-roam")!=="off";}catch(e){}
+  const stage=()=>document.getElementById("botStage");
+  const visible=()=>{const s=stage();return s&&s.offsetParent!==null&&!document.hidden;};
+  function build(){const s=stage();if(!s||!window.gBot)return false;s.innerHTML="";els={};
+    Object.entries(BOTS).forEach(([k,[n,c]],i)=>{const d=document.createElement("div");d.className="rb";d.style.setProperty("--bc",c);d.dataset.bgo=k;d.title=n+" – tap to see its list";
+      d.innerHTML=`<svg viewBox="-34 -46 68 84" aria-hidden="true">${window.gBot(0,0,c,i)}</svg><span class="nm">${n}</span><div class="bub"></div>`;
+      s.appendChild(d);els[k]=d;place(k,SLOTS[(i*2)%SLOTS.length]);});return true;}
+  function place(k,[x,y]){const d=els[k];if(!d)return;d.style.left=`calc(${x}% - ${x>50?52:0}px)`;d.style.top=`calc(${y}% - ${y>50?64:0}px)`;
+    d.classList.toggle("edgeR",x>70);d.classList.toggle("edgeL",x<20);d.classList.toggle("top",y<22);d.dataset.x=x;d.dataset.y=y;}
+  function walk(k,slot){const d=els[k];if(!d)return;d.classList.add("walk");place(k,slot);setTimeout(()=>d.classList.remove("walk"),2800);}
+  function say(k,txt,ms){const d=els[k];if(!d)return;const b=d.querySelector(".bub");b.textContent=txt;b.classList.add("on");setTimeout(()=>b.classList.remove("on"),ms||3400);}
+  function log(k,txt){const L=document.getElementById("botChat");if(!L)return;const [n,c]=BOTS[k],t=new Date();
+    const r=document.createElement("div");r.className="bcl";r.style.setProperty("--bc",c);r.innerHTML=`<time>${t.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}</time><b>${n}</b><span></span>`;r.lastChild.textContent=txt;
+    L.prepend(r);while(L.children.length>6)L.lastChild.remove();}
+  function scripts(){const F=window.__botFacts;if(!F)return [];const out=[],{fd,dd}=F;
+    const flD=F.fl.filter(e=>e.st==="Done").length,flL=F.fl.filter(e=>dd(e.date)<0&&e.st!=="Done").length;
+    out.push([["plan",F.nx?`Next job: ${fd(F.nx.date)} · ${String(F.nx.loc||F.nx.act).replace(/\s*\(.*\)/,"").slice(0,24)}. Field bot, are we on track?`:"Nothing pending on the plan. Field bot, all done?"],["field",flL?`⚠ Not yet – ${flD}/${F.fl.length} field visits done, ${flL} overdue. Needs action!`:`✓ ${flD}/${F.fl.length} field visits done, nothing overdue.`]]);
+    const aw=F.ai.filter(e=>e.st==="Awaiting AIC").sort((a,b)=>a.date.localeCompare(b.date)),n0=aw.length?dd(aw[0].date):0;
+    out.push(aw.length?[["aic",`${aw.length} AIC OPD date${aw.length>1?"s":""} still waiting for the AIC team. Earliest: ${fd(aw[0].date)}.`],["late",n0<=14?`⚠ That's only ${n0} day${n0===1?"":"s"} away – chase the AIC team today!`:`OK, ${n0} days to go. I'll start flagging it 14 days before.`]]
+      :[["aic","✓ Every AIC OPD date is confirmed by the AIC team."],["done","Great – that's one line fully green on the map."]]);
+    const cmD=F.cm.filter(e=>e.st==="Done"),miss=cmD.filter(e=>["CME / Talk","Hospital Session"].includes(e.type)&&!F.FBE[e.id]).length;
+    out.push([["cme",`${cmD.length}/${F.cm.length} CMEs & talks delivered${miss?`, but ${miss} attendee list${miss>1?"s":""} missing`:""}.`],[miss?"late":"done",miss?"⚠ Please upload the attendee list photo – tap 📷 on the CME.":`✓ Noted. Overall plan is ${F.pc}% complete.`]]);
+    const due=window.__ptDue?window.__ptDue():[];
+    if(window.__pts)out.push(due.length?[["pts",`${due.length} patient${due.length>1?"s":""} need a follow-up. #${due[0].p.sn} ${due[0].p.ini}: ${due[0].q}`],["plan","Added to Needs action. I'll keep asking until it's closed."]]
+      :[["pts","✓ Every patient is up to date – no follow-ups pending."],["done","Nice. OP → IP tracking is clean."]]);
+    const lt=F.lt.sort((a,b)=>a.date.localeCompare(b.date));
+    out.push(lt.length?[["late",`⚠ ${lt.length} item${lt.length>1?"s":""} overdue. Oldest: ${String(lt[0].act).slice(0,30)} (${fd(lt[0].date)}).`],["plan","I'll put it top of Needs action – Done or 📅 Reschedule it."]]
+      :[["late","✓ Nothing overdue. All clear!"],["done",`Plan is ${F.pc}% complete – keep going!`]]);
+    return out;}
+  function near([x,y]){const nx=x>60?x-16:x+16;return [Math.max(2,Math.min(88,nx)),y];}
+  function tick(){if(!on||busy||!visible())return;if(!Object.keys(els).length&&!build())return;
+    const S=scripts();if(!S.length)return;const [[a,ta],[b,tb]]=S[turn++%S.length];busy=true;
+    const slot=SLOTS[Math.floor(Math.random()*SLOTS.length)];walk(a,slot);walk(b,near(slot));
+    Object.keys(els).filter(k=>k!==a&&k!==b&&Math.random()<.35).forEach(k=>walk(k,SLOTS[Math.floor(Math.random()*SLOTS.length)]));
+    setTimeout(()=>{say(a,ta);log(a,ta);},2900);setTimeout(()=>{say(b,tb);log(b,tb);},5200);setTimeout(()=>{busy=false;},8800);}
+  function setOn(v){on=v;try{localStorage.setItem("acc-roam",v?"on":"off")}catch(e){}const b=document.getElementById("roamB");if(b){b.setAttribute("aria-pressed",String(v));b.textContent=`🤖 Roaming bots: ${v?"On":"Off"}`;}
+    const s=stage();if(s)s.hidden=!v;}
+  document.addEventListener("click",e=>{if(e.target.closest("#roamB"))setOn(!on);});
+  window.__roamInit=()=>{setOn(on);if(!timer){timer=setInterval(tick,1200);}};
+})();
 /* reschedule */
 let mvE=null;
 const addD=(d,n)=>{const x=new Date(d+"T00:00:00");x.setDate(x.getDate()+n);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`;};

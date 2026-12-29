@@ -73,6 +73,19 @@ css.textContent = `
 #ptDlg .pv{font-size:.8rem;background:color-mix(in srgb,var(--mag) 10%,var(--card));border-radius:.6rem;padding:.4rem .6rem;margin:.3rem 0}
 #ptDlg .ipr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:.4rem;align-items:end;margin-bottom:.35rem}#ptDlg .ipr button{border:0;background:none;color:var(--red);font-size:1.1rem;cursor:pointer}
 #ptDlg .ck{display:flex;gap:.4rem;align-items:center;font-weight:700;font-size:.85rem}
+#fbMail .mh{display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap;align-items:center}
+#fbMail .mf{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin:.6rem 0}#fbMail .mf input{font:inherit;padding:.35rem .6rem;border:1px solid var(--line);border-radius:2rem;background:var(--chip);color:inherit;min-width:12rem}
+#fbMail .mw{overflow:auto;border:1px solid var(--line);border-radius:.7rem;max-height:72vh}
+#fbMail table{width:100%;border-collapse:collapse;font-size:.86rem}#fbMail th{position:sticky;top:0;background:var(--teal);color:#fff;text-align:start;padding:.4rem .5rem;white-space:nowrap;z-index:1}
+#fbMail td{padding:.4rem .5rem;border-top:1px solid var(--line);vertical-align:top}#fbMail tr.dh td{background:var(--chip);font-weight:800;color:var(--teal);border-top:2px solid var(--teal)}
+#fbMail .dir{display:inline-block;font-size:.72rem;font-weight:800;border-radius:1rem;padding:.05rem .5rem;color:#fff}#fbMail .dir.sent{background:var(--blue)}#fbMail .dir.received{background:#2e9e5b}
+#fbMail .mst{font-weight:700}#fbMail .who2{font-size:.78rem;color:var(--mute)}#fbMail .auto{font-size:.68rem;color:var(--teal);font-weight:800}
+#fbMail .lk2{color:var(--brand);font-weight:700;text-decoration:none;white-space:nowrap}#fbMail .evl{all:unset;cursor:pointer;color:var(--brand);font-weight:700;text-decoration:underline;white-space:nowrap}
+#mailDlg{position:fixed;inset:0;z-index:96;background:#000a;display:grid;place-items:center;padding:1rem}#mailDlg[hidden]{display:none}
+#mailDlg .pb{background:var(--card);color:var(--ink);border-radius:1rem;padding:1rem 1.1rem;width:min(36rem,100%);max-height:92vh;overflow:auto}
+#mailDlg .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.5rem}#mailDlg label{display:grid;gap:.2rem;font-size:.78rem;font-weight:700;margin-bottom:.4rem}
+#mailDlg input,#mailDlg select,#mailDlg textarea{font:inherit;font-weight:400;padding:.42rem .55rem;border:1px solid var(--line);border-radius:.55rem;background:var(--chip);color:inherit}
+#mailDlg .acts3{display:flex;gap:.5rem;justify-content:flex-end;margin-top:.6rem}
 #ptDlg .acts3{display:flex;gap:.5rem;justify-content:flex-end;flex-wrap:wrap;margin-top:.8rem}#ptDlg .msg{color:var(--red);font-size:.85rem;min-height:1.1rem;margin-top:.4rem}
 .logs .ch{color:var(--mute);font-size:.78rem}
 .logs .lf{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.4rem}
@@ -246,7 +259,8 @@ function stop() {
   document.body.classList.remove("role-admin", "role-editor", "role-viewer");
   document.querySelector(".who")?.remove(); $("signOutB")?.remove(); $("chPwB")?.remove(); $("impBar")?.remove();
   document.querySelector('[data-tabbtn="logs"]')?.remove(); document.querySelector('[data-tab="logs"]')?.remove(); $("fbFiles")?.remove(); $("fileDlg")?.remove();
-  document.querySelector('[data-tabbtn="pts"]')?.remove(); $("fbPts")?.remove(); $("ptDlg")?.remove(); window.__pts = null; window.__ptAdd = null; window.__ptByEv = {}; try { pts = []; } catch (e) {}
+  document.querySelector('[data-tabbtn="pts"]')?.remove(); $("fbPts")?.remove(); $("ptDlg")?.remove();
+  document.querySelector('[data-tabbtn="mail"]')?.remove(); $("fbMail")?.remove(); $("mailDlg")?.remove(); window.__pts = null; window.__ptAdd = null; window.__ptByEv = {}; try { pts = []; } catch (e) {}
 }
 
 function start(user) {
@@ -282,6 +296,7 @@ function start(user) {
   if (role === "admin") logsUI();
   filesUI();
   ptsUI();
+  mailUI();
 }
 
 window.__sync = D => {
@@ -355,7 +370,7 @@ function logsUI() {
   }, err => { $("logB").innerHTML = `<tr><td colspan="5">Couldn't load the log (${esc(err.code || "error")}).</td></tr>`; }));
 }
 const when = l => l.t?.toDate ? l.t.toDate().toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "just now";
-const WHAT = { open: "Opened app", add: "Added", edit: "Edited", delete: "Deleted", done: "Marked done", undone: "Un-marked done", joint: "Joint change", postpone: "Postponed", prepone: "Preponed", import: "Loaded plan", restore: "Restored", "file-add": "Attached file", "file-delete": "Removed file", "pt-add": "Added patient", "pt-update": "Updated patient", "pt-delete": "Removed patient" };
+const WHAT = { open: "Opened app", add: "Added", edit: "Edited", delete: "Deleted", done: "Marked done", undone: "Un-marked done", joint: "Joint change", postpone: "Postponed", prepone: "Preponed", import: "Loaded plan", restore: "Restored", "file-add": "Attached file", "file-delete": "Removed file", "pt-add": "Added patient", "pt-update": "Updated patient", "pt-delete": "Removed patient", "mail-add": "Added mail row", "mail-delete": "Removed mail row" };
 function drawLogs() {
   const L = logRows.filter(l => logFilter === "all" || (logFilter === "open" ? l.action === "open" : l.action !== "open"));
   const tc = $("tc-logs"); if (tc) tc.textContent = logRows.filter(l => l.action !== "open").length;
@@ -684,5 +699,84 @@ function ptForm(p, pre, before, focus) {
     if (ips.length && !P.opDate) P.opDate = P.appt;
     $("pSave").disabled = true;
     if (await ptSave(P, isNew ? null : before)) { d.hidden = true; say(isNew ? `Patient #${P.sn} added. The Conversion bot will follow up.` : "Saved."); } else $("pSave").disabled = false;
+  };
+}
+
+
+/* ---------- Mail bulletin: mails to/from/CC Dr. Madhupriya, date-wise ---------- */
+let mails = [], mF = "all", mQ = "";
+function mailUI() {
+  if ($("fbMail")) return;
+  const nav = document.querySelector(".tabs");
+  if (nav && !document.querySelector('[data-tabbtn="mail"]')) {
+    const b = document.createElement("button"); b.setAttribute("role", "tab"); b.dataset.tabbtn = "mail"; b.innerHTML = `Mail bulletin<small id="tc-mail"></small>`; b.style.setProperty("--c", "var(--teal)");
+    (document.querySelector('[data-tabbtn="files"]') || nav.lastChild).before(b);
+  }
+  const sec = document.createElement("section"); sec.className = "card"; sec.id = "fbMail"; sec.dataset.tab = "mail";
+  sec.hidden = document.querySelector('[data-tabbtn="mail"]')?.getAttribute("aria-selected") !== "true";
+  sec.innerHTML = `<div class="mh"><div><h2 style="margin:0">Mail bulletin · Dr. Madhupriya</h2><div class="hint" style="margin:.1rem 0 0">Every mail sent, received or CC'd about Dr. Madhupriya, newest first, with a one-line status. Rows marked <span class="auto">AUTO</span> come from the mail bot.</div></div>
+    <button class="chip add" id="mAdd">+ Add mail</button></div>
+    <div class="mf" id="mF"></div><div class="mw" id="mT"><div class="empty2" style="padding:1rem">Loading…</div></div>`;
+  (document.querySelector('[data-tab="files"]') || document.querySelector(".note")).before(sec);
+  const dlg = document.createElement("div"); dlg.id = "mailDlg"; dlg.hidden = true; document.body.appendChild(dlg);
+  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.hidden = true; });
+  $("mAdd").onclick = () => mailForm();
+  sec.addEventListener("click", e => {
+    const f = e.target.closest("[data-mf]"); if (f) { mF = f.dataset.mf; drawMail(); return; }
+    const ev = e.target.closest("[data-mev]"); if (ev && window.__goDay) { window.__goDay(ev.dataset.mev); return; }
+    const del = e.target.closest("[data-mdel]"); if (del) mailDel(del);
+  });
+  sec.addEventListener("input", e => { if (e.target.id === "mQ") { mQ = e.target.value.trim().toLowerCase(); drawMail(true); } });
+  unsubs.push(onSnapshot(collection(db, "bulletin"), snap => {
+    mails = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
+    const m = {}; mails.forEach(x => { if (x.evDate) m[x.evDate] = (m[x.evDate] || 0) + 1; }); window.__mailByDate = m;
+    drawMail(); window.__all && window.__all();
+  }, err => { $("mT").innerHTML = `<div class="empty2" style="padding:1rem">Couldn't load the bulletin (${esc(err.code || "error")}). If this says permission-denied, the Firestore rules need the bulletin section.</div>`; }));
+}
+function drawMail(keepSearch) {
+  if (!$("fbMail")) return;
+  const tc = $("tc-mail"), wk = new Date(Date.now() - 7 * 864e5).toISOString(); if (tc) tc.textContent = mails.filter(m => (m.at || "") >= wk).length || "";
+  const n = k => mails.filter(m => k === "all" || m.dir === k).length;
+  if (!keepSearch) $("mF").innerHTML = [["all", "All"], ["received", "Received"], ["sent", "Sent"]].map(([k, l]) => `<button class="chip" data-mf="${k}" aria-pressed="${k === mF}">${l} · ${n(k)}</button>`).join("") + `<input id="mQ" type="search" placeholder="Search subject, person, status…" value="${esc(mQ)}">`;
+  let L = mails.filter(m => mF === "all" || m.dir === mF);
+  if (mQ) L = L.filter(m => [m.subject, m.from, m.to, m.status].join(" ").toLowerCase().includes(mQ));
+  let day = "", rows = "";
+  L.forEach(m => {
+    const d = new Date(m.at), dk = isNaN(d) ? String(m.at || "").slice(0, 10) : d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+    if (dk !== day) { day = dk; rows += `<tr class="dh"><td colspan="6">${esc(dk)}</td></tr>`; }
+    const tm = isNaN(d) ? "" : d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    rows += `<tr><td style="white-space:nowrap">${esc(tm)}<br><span class="dir ${esc(m.dir)}">${m.dir === "sent" ? "↗ Sent" : "↙ Received"}</span>${m.src === "auto" ? '<br><span class="auto">AUTO</span>' : ""}</td>
+      <td><b>${esc(m.from || "")}</b><div class="who2">to ${esc(m.to || "—")}</div></td><td>${esc(m.subject || "")}</td><td class="mst">${esc(m.status || "")}</td>
+      <td>${m.evDate ? `<button class="evl" data-mev="${esc(m.evDate)}">${esc(new Date(m.evDate + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" }))}</button>` : ""}</td>
+      <td style="white-space:nowrap">${/^https:\/\//.test(m.link || "") ? `<a class="lk2" href="${esc(m.link)}" target="_blank" rel="noopener">Open ↗</a>` : ""}${role === "admin" ? ` <button class="chip" data-mdel="${esc(m.id)}" title="Remove row">✕</button>` : ""}</td></tr>`;
+  });
+  $("mT").innerHTML = rows ? `<table><thead><tr><th>Time</th><th>From → To / CC</th><th>Subject</th><th>Status</th><th>Activity</th><th></th></tr></thead><tbody>${rows}</tbody></table>`
+    : `<div class="empty2" style="padding:1rem">${mails.length ? "Nothing matches." : "No mails yet. Use + Add mail, or switch on the mail bot to fill this automatically."}</div>`;
+}
+async function mailDel(b) {
+  if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Sure?"; setTimeout(() => { if (b.isConnected) { b.dataset.sure = ""; b.textContent = "✕"; } }, 3000); return; }
+  const m = mails.find(x => x.id === b.dataset.mdel);
+  try { await deleteDoc(doc(db, "bulletin", b.dataset.mdel)); log("mail-delete", "", { act: m ? m.subject : "" }, null); } catch (err) { say("Couldn't remove (" + (err.code || "error") + ")."); }
+}
+function mailForm() {
+  const d = $("mailDlg"), now = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+  d.innerHTML = `<div class="pb"><h2 style="margin:0 0 .5rem">Add a mail to the bulletin</h2>
+    <div class="g"><label>Date &amp; time<input type="datetime-local" id="mAt" value="${now}"></label><label>Direction<select id="mDir"><option value="received">↙ Received</option><option value="sent">↗ Sent</option></select></label></div>
+    <div class="g"><label>From<input id="mFrom" placeholder="e.g. Sreenivasulu T"></label><label>To / CC<input id="mTo" placeholder="e.g. Balaji S, Dr. Madhupriya"></label></div>
+    <label>Subject<input id="mSub" maxlength="200"></label>
+    <label>Status (one line)<input id="mSt" maxlength="200" placeholder="e.g. AIC team acknowledged – confirming 23/24 Jan"></label>
+    <div class="g"><label>Linked activity date (optional)<input type="date" id="mEv"></label><label>Outlook link (optional)<input id="mLk" placeholder="https://outlook.office365.com/…"></label></div>
+    <div class="msg" id="mMsg" style="color:var(--red);font-size:.85rem;min-height:1.1rem"></div>
+    <div class="acts3"><button class="chip" id="mCan">Cancel</button><button class="chip add" id="mSave">Save</button></div></div>`;
+  d.hidden = false;
+  $("mCan").onclick = () => { d.hidden = true; };
+  $("mSave").onclick = async () => {
+    const sub = $("mSub").value.trim(), lk = $("mLk").value.trim();
+    if (!sub) return ($("mMsg").textContent = "Please add the subject.");
+    if (lk && !/^https:\/\//.test(lk)) return ($("mMsg").textContent = "The link must start with https://");
+    const row = { at: new Date($("mAt").value || Date.now()).toISOString(), dir: $("mDir").value, from: $("mFrom").value.trim(), to: $("mTo").value.trim(), subject: sub, status: $("mSt").value.trim(), evDate: $("mEv").value, link: lk, src: "manual", by: lc(me.email) };
+    $("mSave").disabled = true;
+    try { await setDoc(doc(db, "bulletin", "m" + Date.now().toString(36)), row); log("mail-add", "", null, { act: sub, date: row.evDate }); d.hidden = true; say("Added to the mail bulletin."); }
+    catch (err) { $("mSave").disabled = false; $("mMsg").textContent = "Couldn't save (" + (err.code || "error") + ")."; }
   };
 }
