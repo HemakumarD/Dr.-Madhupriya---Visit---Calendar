@@ -223,19 +223,20 @@ input[type=checkbox]{width:1.3rem;height:1.3rem;min-height:0}
 #dtip{position:fixed;z-index:40;max-width:20rem;background:var(--ink);color:var(--bg);padding:.5rem .7rem;border-radius:.6rem;font-size:.85rem;line-height:1.35;pointer-events:none;box-shadow:0 .4rem 1.2rem #0003}
 #dtip b{display:block;margin-bottom:.2rem}#dtip div+div{margin-top:.15rem}
 [hidden]{display:none!important}
-.flow-w{overflow-x:auto}.flow-w #flowSvg{min-width:640px;max-width:900px;margin:0 auto}
+.flow-w{overflow-x:auto;padding:.4rem 0 .2rem}.fwrap{position:relative;min-width:640px;max-width:900px;margin:0 auto}
 .flowsec{position:relative}
-#botStage{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:4}
-.rb{position:absolute;width:52px;height:64px;transition:left 2.8s cubic-bezier(.45,.05,.35,1),top 2.8s cubic-bezier(.45,.05,.35,1);pointer-events:auto;cursor:pointer;filter:drop-shadow(0 6px 8px #0004)}
-.rb svg{width:52px;height:64px;display:block}.rb.walk svg{animation:rbw .45s ease-in-out infinite alternate}
-@keyframes rbw{from{transform:rotate(-6deg) translateY(0)}to{transform:rotate(6deg) translateY(-3px)}}
-.rb .nm{position:absolute;left:50%;top:62px;transform:translateX(-50%);font-size:.62rem;font-weight:800;white-space:nowrap;color:#fff;background:var(--bc);border-radius:1rem;padding:0 .4rem;opacity:.92}
-.rb .bub{position:absolute;bottom:70px;left:50%;transform:translateX(-50%) scale(.6);opacity:0;transition:.25s;min-width:10rem;max-width:15rem;background:#fff;color:#1d1b2b;border:2px solid var(--bc);border-radius:.9rem;padding:.4rem .6rem;font-size:.78rem;line-height:1.3;font-weight:600;box-shadow:0 .4rem 1rem #0003;pointer-events:none}
+#botStage{position:absolute;inset:0;pointer-events:none;z-index:4}
+.rb{position:absolute;width:44px;height:54px;transform:translate(-50%,-100%);transition:left 1.5s ease-in-out,top 1.5s ease-in-out;pointer-events:auto;cursor:pointer;filter:drop-shadow(0 4px 6px #0004)}
+.rb svg{width:44px;height:54px;display:block}.rb.walk svg{animation:rbw .38s ease-in-out infinite alternate}
+@keyframes rbw{from{transform:rotate(-7deg) translateY(0)}to{transform:rotate(7deg) translateY(-3px)}}
+.rb .nm{position:absolute;left:50%;top:52px;transform:translateX(-50%);font-size:.58rem;font-weight:800;white-space:nowrap;color:#fff;background:var(--bc);border-radius:1rem;padding:0 .35rem;opacity:.95}
+.rb .bub{position:absolute;bottom:58px;left:50%;transform:translateX(-50%) scale(.6);opacity:0;transition:.25s;width:13.5rem;background:#fff;color:#1d1b2b;border:2px solid var(--bc);border-radius:.9rem;padding:.4rem .6rem;font-size:.76rem;line-height:1.3;font-weight:600;box-shadow:0 .4rem 1rem #0003;pointer-events:none;z-index:6}
 .rb .bub::after{content:"";position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);border:7px solid transparent;border-top-color:var(--bc);border-bottom:0}
 .rb .bub.on{opacity:1;transform:translateX(-50%) scale(1)}
-.rb.edgeR .bub{left:auto;right:-6px;transform:scale(.6)}.rb.edgeR .bub.on{transform:scale(1)}.rb.edgeR .bub::after{left:auto;right:18px;transform:none}
-.rb.edgeL .bub{left:-6px;transform:scale(.6)}.rb.edgeL .bub.on{transform:scale(1)}.rb.edgeL .bub::after{left:18px;transform:none}
-.rb.top .bub{bottom:auto;top:84px}.rb.top .bub::after{bottom:auto;top:-8px;border-top-color:transparent;border-bottom:7px solid var(--bc)}
+.rb.edgeR .bub{left:auto;right:-4px;transform:scale(.6)}.rb.edgeR .bub.on{transform:scale(1)}.rb.edgeR .bub::after{left:auto;right:14px;transform:none}
+.rb.edgeL .bub{left:-4px;transform:scale(.6)}.rb.edgeL .bub.on{transform:scale(1)}.rb.edgeL .bub::after{left:14px;transform:none}
+.rb.top .bub{bottom:auto;top:68px}.rb.top .bub::after{bottom:auto;top:-8px;border-top-color:transparent;border-bottom:7px solid var(--bc)}
+.rb.talk{z-index:5}
 .rbtn{font:inherit;font-size:.78rem;font-weight:700;border-radius:2rem;padding:.25rem .7rem;cursor:pointer;border:1px solid #ffffff40;background:#ffffff14;color:#fff}
 .bchat{margin-top:.8rem;border-top:1px solid #ffffff1f;padding-top:.6rem}.bchath{font-weight:800;color:#fff;font-size:.9rem;margin-bottom:.35rem}.bchath span{font-weight:400;color:#9fb3c8;font-size:.78rem}
 #botChat{display:grid;gap:.3rem}.bcl{display:grid;grid-template-columns:auto auto 1fr;gap:.5rem;align-items:baseline;font-size:.82rem;color:#d8e6f5;animation:bci .4s ease}
@@ -456,14 +457,14 @@ input[type=checkbox]{width:1.3rem;height:1.3rem;min-height:0}
 </section>
 
 
-<section class="card flowsec" data-tab="flow"><div id="botStage" aria-hidden="true"></div>
+<section class="card flowsec" data-tab="flow">
   <h2 style="margin:0">Process map</h2>
   <div class="hint" style="margin:.1rem 0 .4rem">Every activity travels left to right: planned → confirmed → done. <span id="flowWho"></span></div>
 
   <div class="fstats" id="flowStats"></div>
   <div class="fact"><div class="facth"><h3>Needs action</h3><span class="hint" id="factN"></span></div><div id="flowAct"></div></div>
-  <div class="flow-w"><div id="flowSvg"></div></div>
-  <div class="croom"><div class="croomh"><h3>Helpers on duty</h3><span>Live watchers built into the app · tap a helper to see its list</span><span style="flex:1"></span><button type="button" class="rbtn" id="roamB" aria-pressed="true">🤖 Roaming bots: On</button></div><div class="fbots" id="flowBots"></div>
+  <div class="flow-w"><div class="fwrap"><div id="flowSvg"></div><div id="botStage" aria-hidden="true"></div></div></div>
+  <div class="croom"><div class="croomh"><h3>Helpers on duty</h3><span>Live watchers built into the app · tap a helper to see its list</span><span style="flex:1"></span><button type="button" class="rbtn" id="roamB" aria-pressed="true">🤖 Bot patrol: On</button></div><div class="fbots" id="flowBots"></div>
   <div class="bchat"><div class="bchath">💬 Bot chat <span>– the helpers check each other's work, live from the plan</span></div><div id="botChat"></div></div></div>
   <div class="fms" id="flowMonths"></div>
 </section>
@@ -760,8 +761,6 @@ function flowMap(){
   });
   s+=`<g><circle cx="70" cy="${HY}" r="30" style="fill:var(--brand)"/><text x="70" y="${HY+6}" text-anchor="middle" font-size="19" font-weight="800" fill="#fff">${W.length}</text><text x="70" y="${HY+50}" text-anchor="middle" font-size="14" font-weight="700" fill="#1d1b2b">Plan</text></g>`;
   s+=`<g><circle cx="930" cy="${HY}" r="30" fill="#2e9e5b"/><text x="930" y="${HY+6}" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">${pc}%</text><text x="930" y="${HY+50}" text-anchor="middle" font-size="14" font-weight="700" fill="#1d1b2b">Complete</text></g>`;
-  s+=bot(70,HY-58,"var(--brand)",0)+bot(930,HY-58,"#2e9e5b",4);
-  lanes.forEach((L,i)=>{s+=bot(L.k==="pts"?848:805,L.y-38,L.col,i+1);});
   s+=`</svg>`;host.innerHTML=s;
   flowExtras(W,t,lanes,ST,pc);
   const ms=months();
@@ -830,50 +829,61 @@ document.addEventListener("click",ev=>{
   if(k==="pts"){window.__ptFilter&&window.__ptFilter("due");showTab("pts");return;}
   if(k==="plan"){const t=todayS(),nx=list().filter(e=>e.type!=="Blocked"&&e.st!=="Done"&&e.date>=t).sort((a,b)=>a.date.localeCompare(b.date))[0];if(nx){st.sel=nx.date;st.ym=ym(nx.date);}showTab("overview");all();return;}
   pf={...base,...(k==="field"?{t:"Field Visit",s:"pending"}:k==="cme"?{t:"CME / Talk",s:"pending"}:k==="late"?{s:"late"}:{s:"done"})};showTab("plan");plan();});
-/* roaming, talking helper bots */
+/* structured bot patrol: each bot docks on its own line, walks along the lines to the station it is checking, the partner comes over, they talk, then both walk back */
 (()=>{
-  const BOTS={plan:["Planner","var(--brand)"],field:["Field bot","var(--teal)"],aic:["AIC chaser","var(--blue)"],cme:["CME bot","var(--ora)"],late:["Alert bot","var(--red)"],done:["Progress","#2e9e5b"],pts:["Conversion","var(--mag)"]};
-  const SLOTS=[[1,19],[24,18],[50,18],[76,18],[96,19],[1,34],[96,34],[1,50],[24,53],[50,53],[76,53],[96,50]];
-  let on=true,els={},busy=false,timer=null,turn=0;
+  const H=430,HY=215;
+  const BOTS={plan:["Planner","var(--brand)",[70,HY-30]],field:["Field bot","var(--teal)",[812,68]],aic:["AIC chaser","var(--blue)",[812,163]],cme:["CME bot","var(--ora)",[812,258]],pts:["Conversion","var(--mag)",[852,353]],done:["Progress","#2e9e5b",[930,HY-30]],late:["Alert bot","var(--red)",[968,418]]};
+  const LANEY={field:68,aic:163,cme:258,pts:353};
+  let on=true,els={},pos={},busy=false,timer=null,turn=0;
   try{on=localStorage.getItem("acc-roam")!=="off";}catch(e){}
   const stage=()=>document.getElementById("botStage");
   const visible=()=>{const s=stage();return s&&s.offsetParent!==null&&!document.hidden;};
-  function build(){const s=stage();if(!s||!window.gBot)return false;s.innerHTML="";els={};
-    Object.entries(BOTS).forEach(([k,[n,c]],i)=>{const d=document.createElement("div");d.className="rb";d.style.setProperty("--bc",c);d.dataset.bgo=k;d.title=n+" – tap to see its list";
+  function setXY(k,x,y){const d=els[k];if(!d)return;pos[k]=[x,y];d.style.left=(x/10)+"%";d.style.top=((y-10)/H*100)+"%";
+    d.classList.toggle("edgeR",x>800);d.classList.toggle("edgeL",x<170);d.classList.toggle("top",y<130);}
+  function build(){const s=stage();if(!s||!window.gBot)return false;s.innerHTML="";els={};pos={};
+    Object.entries(BOTS).forEach(([k,[n,c,dk]],i)=>{const d=document.createElement("div");d.className="rb";d.style.setProperty("--bc",c);d.dataset.bgo=k;d.title=n+" – tap to see its list";
       d.innerHTML=`<svg viewBox="-34 -46 68 84" aria-hidden="true">${window.gBot(0,0,c,i)}</svg><span class="nm">${n}</span><div class="bub"></div>`;
-      s.appendChild(d);els[k]=d;place(k,SLOTS[(i*2)%SLOTS.length]);});return true;}
-  function place(k,[x,y]){const d=els[k];if(!d)return;d.style.left=`calc(${x}% - ${x>50?52:0}px)`;d.style.top=`calc(${y}% - ${y>50?64:0}px)`;
-    d.classList.toggle("edgeR",x>70);d.classList.toggle("edgeL",x<20);d.classList.toggle("top",y<22);d.dataset.x=x;d.dataset.y=y;}
-  function walk(k,slot){const d=els[k];if(!d)return;d.classList.add("walk");place(k,slot);setTimeout(()=>d.classList.remove("walk"),2800);}
-  function say(k,txt,ms){const d=els[k];if(!d)return;const b=d.querySelector(".bub");b.textContent=txt;b.classList.add("on");setTimeout(()=>b.classList.remove("on"),ms||3400);}
+      s.appendChild(d);els[k]=d;setXY(k,dk[0],dk[1]);});return true;}
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  async function walkL(k,x,y,horizFirst){const d=els[k];if(!d)return;const [cx,cy]=pos[k];d.classList.add("walk");
+    if(horizFirst){if(x!==cx){setXY(k,x,cy);await wait(1550);}if(y!==cy){setXY(k,x,y);await wait(1550);}}
+    else{if(y!==cy){setXY(k,cx,y);await wait(1550);}if(x!==cx){setXY(k,x,y);await wait(1550);}}
+    d.classList.remove("walk");}
+  function say(k,txt,ms){const d=els[k];if(!d)return;const b=d.querySelector(".bub");b.textContent=txt;b.classList.add("on");d.classList.add("talk");setTimeout(()=>{b.classList.remove("on");d.classList.remove("talk");},ms||3600);}
   function log(k,txt){const L=document.getElementById("botChat");if(!L)return;const [n,c]=BOTS[k],t=new Date();
     const r=document.createElement("div");r.className="bcl";r.style.setProperty("--bc",c);r.innerHTML=`<time>${t.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}</time><b>${n}</b><span></span>`;r.lastChild.textContent=txt;
     L.prepend(r);while(L.children.length>6)L.lastChild.remove();}
+  /* each script: [speaker, where the speaker goes [x,y], line] then [partner, line] */
   function scripts(){const F=window.__botFacts;if(!F)return [];const out=[],{fd,dd}=F;
     const flD=F.fl.filter(e=>e.st==="Done").length,flL=F.fl.filter(e=>dd(e.date)<0&&e.st!=="Done").length;
-    out.push([["plan",F.nx?`Next job: ${fd(F.nx.date)} · ${String(F.nx.loc||F.nx.act).replace(/\s*\(.*\)/,"").slice(0,24)}. Field bot, are we on track?`:"Nothing pending on the plan. Field bot, all done?"],["field",flL?`⚠ Not yet – ${flD}/${F.fl.length} field visits done, ${flL} overdue. Needs action!`:`✓ ${flD}/${F.fl.length} field visits done, nothing overdue.`]]);
+    out.push({a:"field",at:[flL?500:300,LANEY.field],ta:flL?`⚠ ${flL} field visit${flL>1?"s":""} overdue – ${flD}/${F.fl.length} done. Planner, please push these.`:`✓ ${flD}/${F.fl.length} field visits done, nothing overdue on my line.`,b:"plan",tb:F.nx?`Noted. Next job is ${fd(F.nx.date)} · ${String(F.nx.loc||F.nx.act).replace(/\s*\(.*\)/,"").slice(0,22)}.`:"Noted – nothing pending on the plan."});
     const aw=F.ai.filter(e=>e.st==="Awaiting AIC").sort((a,b)=>a.date.localeCompare(b.date)),n0=aw.length?dd(aw[0].date):0;
-    out.push(aw.length?[["aic",`${aw.length} AIC OPD date${aw.length>1?"s":""} still waiting for the AIC team. Earliest: ${fd(aw[0].date)}.`],["late",n0<=14?`⚠ That's only ${n0} day${n0===1?"":"s"} away – chase the AIC team today!`:`OK, ${n0} days to go. I'll start flagging it 14 days before.`]]
-      :[["aic","✓ Every AIC OPD date is confirmed by the AIC team."],["done","Great – that's one line fully green on the map."]]);
+    out.push(aw.length?{a:"aic",at:[300,LANEY.aic],ta:`${aw.length} AIC OPD date${aw.length>1?"s":""} waiting here at 'Awaiting AIC'. Earliest: ${fd(aw[0].date)}.`,b:"late",tb:n0<=14?`⚠ Only ${n0} day${n0===1?"":"s"} away – chase the AIC team today!`:`OK – ${n0} days to go. I'll start flagging it 14 days before.`}
+      :{a:"aic",at:[700,LANEY.aic],ta:"✓ Every AIC OPD date has moved past 'Awaiting AIC'.",b:"done",tb:"Great – that line is green."});
     const cmD=F.cm.filter(e=>e.st==="Done"),miss=cmD.filter(e=>["CME / Talk","Hospital Session"].includes(e.type)&&!F.FBE[e.id]).length;
-    out.push([["cme",`${cmD.length}/${F.cm.length} CMEs & talks delivered${miss?`, but ${miss} attendee list${miss>1?"s":""} missing`:""}.`],[miss?"late":"done",miss?"⚠ Please upload the attendee list photo – tap 📷 on the CME.":`✓ Noted. Overall plan is ${F.pc}% complete.`]]);
-    const due=window.__ptDue?window.__ptDue():[];
-    if(window.__pts)out.push(due.length?[["pts",`${due.length} patient${due.length>1?"s":""} need a follow-up. #${due[0].p.sn} ${due[0].p.ini}: ${due[0].q}`],["plan","Added to Needs action. I'll keep asking until it's closed."]]
-      :[["pts","✓ Every patient is up to date – no follow-ups pending."],["done","Nice. OP → IP tracking is clean."]]);
-    const lt=F.lt.sort((a,b)=>a.date.localeCompare(b.date));
-    out.push(lt.length?[["late",`⚠ ${lt.length} item${lt.length>1?"s":""} overdue. Oldest: ${String(lt[0].act).slice(0,30)} (${fd(lt[0].date)}).`],["plan","I'll put it top of Needs action – Done or 📅 Reschedule it."]]
-      :[["late","✓ Nothing overdue. All clear!"],["done",`Plan is ${F.pc}% complete – keep going!`]]);
+    out.push({a:"cme",at:[miss?700:300,LANEY.cme],ta:`${cmD.length}/${F.cm.length} CMEs & talks delivered${miss?`, but ${miss} attendee list${miss>1?"s":""} missing`:""}.`,b:miss?"late":"done",tb:miss?"⚠ Upload the attendee list photo – tap 📷 on the CME.":`✓ Noted. Overall plan is ${F.pc}% complete.`});
+    if(window.__pts){const due=window.__ptDue();out.push(due.length?{a:"pts",at:[450,LANEY.pts],ta:`${due.length} patient${due.length>1?"s":""} waiting for an answer. #${due[0].p.sn} ${due[0].p.ini}: ${due[0].q}`,b:"plan",tb:"Added to Needs action. Keep asking until it's closed."}
+      :{a:"pts",at:[770,LANEY.pts],ta:"✓ Every patient is up to date – no follow-ups pending.",b:"done",tb:"Nice – OP → IP tracking is clean."});}
+    const lt=F.lt.slice().sort((a,b)=>a.date.localeCompare(b.date)),ln=lt.length?(lt[0].type==="AIC Visit"&&lt[0].dr?"aic":["CME / Talk","One-on-One Meet","Hospital Session"].includes(lt[0].type)?"cme":"field"):null;
+    out.push(lt.length?{a:"late",at:[400,LANEY[ln]],ta:`⚠ ${lt.length} item${lt.length>1?"s":""} overdue. Oldest: ${String(lt[0].act).slice(0,28)} (${fd(lt[0].date)}).`,b:"plan",tb:"Moving it to the top of Needs action – Done or 📅 Reschedule it."}
+      :{a:"late",at:BOTS.late[2],ta:"✓ Patrol done – nothing overdue anywhere.",b:"done",tb:`Plan is ${F.pc}% complete – keep going!`});
     return out;}
-  function near([x,y]){const nx=x>60?x-16:x+16;return [Math.max(2,Math.min(88,nx)),y];}
-  function tick(){if(!on||busy||!visible())return;if(!Object.keys(els).length&&!build())return;
-    const S=scripts();if(!S.length)return;const [[a,ta],[b,tb]]=S[turn++%S.length];busy=true;
-    const slot=SLOTS[Math.floor(Math.random()*SLOTS.length)];walk(a,slot);walk(b,near(slot));
-    Object.keys(els).filter(k=>k!==a&&k!==b&&Math.random()<.35).forEach(k=>walk(k,SLOTS[Math.floor(Math.random()*SLOTS.length)]));
-    setTimeout(()=>{say(a,ta);log(a,ta);},2900);setTimeout(()=>{say(b,tb);log(b,tb);},5200);setTimeout(()=>{busy=false;},8800);}
-  function setOn(v){on=v;try{localStorage.setItem("acc-roam",v?"on":"off")}catch(e){}const b=document.getElementById("roamB");if(b){b.setAttribute("aria-pressed",String(v));b.textContent=`🤖 Roaming bots: ${v?"On":"Off"}`;}
-    const s=stage();if(s)s.hidden=!v;}
+  async function tick(){if(!on||busy||!visible())return;if(!Object.keys(els).length&&!build())return;
+    const S=scripts();if(!S.length)return;const sc=S[turn++%S.length];busy=true;
+    try{
+      const [ax,ay]=sc.at,bh=BOTS[sc.b][2];
+      await walkL(sc.a,ax,ay,true);                        /* speaker walks along its own line to the station */
+      const mx=Math.max(60,Math.min(950,ax+(ax>800?-70:70)));
+      await walkL(sc.b,mx,ay,false);                       /* partner crosses over to the same line, then walks up */
+      say(sc.a,sc.ta,2900);log(sc.a,sc.ta);await wait(3100);
+      say(sc.b,sc.tb);log(sc.b,sc.tb);await wait(3800);
+      const ad=BOTS[sc.a][2];
+      await Promise.all([walkL(sc.a,ad[0],ad[1],true),walkL(sc.b,bh[0],bh[1],true)]);   /* both return to their docks */
+      await wait(1200);
+    }finally{busy=false;}}
+  function setOn(v){on=v;try{localStorage.setItem("acc-roam",v?"on":"off")}catch(e){}const b=document.getElementById("roamB");if(b){b.setAttribute("aria-pressed",String(v));b.textContent=`🤖 Bot patrol: ${v?"On":"Off"}`;}}
   document.addEventListener("click",e=>{if(e.target.closest("#roamB"))setOn(!on);});
-  window.__roamInit=()=>{setOn(on);if(!timer){timer=setInterval(tick,1200);}};
+  window.__roamInit=()=>{setOn(on);if(!Object.keys(els).length||!stage()?.children.length)build();if(!timer)timer=setInterval(tick,1500);};
 })();
 /* reschedule */
 let mvE=null;
