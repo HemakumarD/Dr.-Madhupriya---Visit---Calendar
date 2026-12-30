@@ -103,7 +103,12 @@ css.textContent = `
 #chatBox .ci{display:flex;gap:.5rem;padding:.6rem;border-top:1px solid var(--line);background:var(--card)}
 #chatBox textarea{flex:1;resize:none;font:inherit;font-size:.95rem;padding:.55rem .7rem;border:1px solid var(--line);border-radius:1.2rem;background:var(--chip);color:inherit;max-height:7rem}
 #chatBox .snd{border:0;width:44px;height:44px;border-radius:50%;background:#00a88a;color:#fff;font-size:1.1rem;cursor:pointer;flex:none}#chatBox .snd:disabled{opacity:.5}
-#chatBox .emp{margin:auto;text-align:center;color:var(--mute);font-size:.9rem;padding:1rem}
+#chatBox .att{border:0;background:none;font-size:1.3rem;cursor:pointer;flex:none;width:36px}#chatBox .att:disabled{opacity:.4}
+#chatBox .cimg{all:unset;cursor:pointer;display:block;margin:.2rem 0}#chatBox .cimg img{display:block;max-width:220px;max-height:220px;border-radius:.6rem}
+#chatBox .mg a{color:#0b6fa8;word-break:break-all}#chatBox .odl{display:inline-block;margin-top:.15rem;background:#e8f1fb;border:1px solid #b9d3ee;border-radius:.6rem;padding:.25rem .6rem;text-decoration:none;font-weight:700;word-break:normal}
+#chatBox .lbx{position:absolute;inset:0;background:#000d;display:grid;place-items:center;z-index:2}#chatBox .lbx[hidden]{display:none}
+#chatBox .lbi img{max-width:100%;max-height:calc(78vh - 2rem);display:block}#chatBox .lbx button{position:absolute;top:.6rem;right:.6rem;background:#fff3;border:0;color:#fff;width:34px;height:34px;border-radius:50%;font-size:1.1rem;cursor:pointer}
+#chatBox{position:fixed}#chatBox .emp{margin:auto;text-align:center;color:var(--mute);font-size:.9rem;padding:1rem}
 #ptDlg .acts3{display:flex;gap:.5rem;justify-content:flex-end;flex-wrap:wrap;margin-top:.8rem}#ptDlg .msg{color:var(--red);font-size:.85rem;min-height:1.1rem;margin-top:.4rem}
 .logs .ch{color:var(--mute);font-size:.78rem}
 .logs .lf{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.4rem}
@@ -813,7 +818,8 @@ function chatUI() {
   const box = document.createElement("div"); box.id = "chatBox"; box.hidden = true; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Team chat");
   box.innerHTML = `<div class="ch"><span style="font-size:1.5rem">💬</span><div><b>Team chat</b><small>Hemakumar · Deepan · Dr. Madhupriya – only you three</small></div><button id="chatX" aria-label="Close chat">✕</button></div>
     <div class="cm" id="chatM"><div class="emp">Loading…</div></div>
-    <div class="ci"><textarea id="chatT" rows="1" maxlength="1500" placeholder="Type a message…"></textarea><button class="snd" id="chatS" aria-label="Send">➤</button></div>`;
+    <div class="ci"><button class="att" id="chatA" title="Attach a photo" aria-label="Attach a photo">📎</button><input type="file" id="chatF" accept="image/*" hidden><textarea id="chatT" rows="1" maxlength="1500" placeholder="Type a message or paste a OneDrive link…"></textarea><button class="snd" id="chatS" aria-label="Send">➤</button></div>
+    <div class="lbx" id="chatL" hidden><div class="lbi" id="chatLI"></div><button id="chatLX" aria-label="Close">✕</button></div>`;
   document.body.appendChild(box);
   const open = v => { chatOpen = v; box.hidden = !v; fab.hidden = v; if (v) { markSeen(); drawChat(true); setTimeout(() => $("chatT").focus(), 50); } };
   fab.onclick = () => open(true); $("chatX").onclick = () => open(false);
@@ -828,12 +834,33 @@ function chatUI() {
     $("chatS").disabled = false; $("chatT").focus();
   };
   $("chatS").onclick = send;
+  $("chatA").onclick = () => $("chatF").click();
+  $("chatF").onchange = async () => {
+    const f = $("chatF").files[0]; $("chatF").value = ""; if (!f) return;
+    if (!/^image\//.test(f.type)) return say("Only photos can be attached. For PDFs or Excel, paste a OneDrive link.");
+    const cap = $("chatT").value.trim();
+    $("chatA").disabled = $("chatS").disabled = true; say("Sending photo…");
+    try {
+      const img = await loadImg(f), full = shrink(img, 1800, 900000), thumb = shrink(img, 480, 70000);
+      if (!full || !thumb) throw { code: "photo too large" };
+      const id = "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      await setDoc(doc(db, "blobs", "chat_" + id), { data: full });
+      await setDoc(doc(db, "chat", id), { by: lc(me.email), text: cap || "📷 Photo", cap: !!cap, thumb, blob: "chat_" + id, at: serverTimestamp(), atIso: new Date().toISOString() });
+      $("chatT").value = ""; $("chatT").style.height = ""; say("Photo sent.");
+    } catch (err) { say("Couldn't send the photo (" + (err.code || err.message || "error") + ")."); }
+    $("chatA").disabled = $("chatS").disabled = false;
+  };
+  $("chatLX").onclick = () => { $("chatL").hidden = true; };
+  $("chatL").onclick = e => { if (e.target.id === "chatL") $("chatL").hidden = true; };
   $("chatT").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
   $("chatT").addEventListener("input", e => { e.target.style.height = "auto"; e.target.style.height = Math.min(e.target.scrollHeight, 112) + "px"; });
   $("chatM").addEventListener("click", async e => {
+    const im = e.target.closest("[data-cimg]");
+    if (im) { const m = chats.find(x => x.id === im.dataset.cimg); if (!m) return; $("chatLI").innerHTML = `<img src="${esc(m.thumb)}" alt="">`; $("chatL").hidden = false;
+      try { const s = await getDoc(doc(db, "blobs", m.blob)); if (s.exists() && !$("chatL").hidden) $("chatLI").innerHTML = `<img src="${esc(s.data().data)}" alt="Photo">`; } catch (err) {} return; }
     const d = e.target.closest("[data-cdel]"); if (!d) return;
     if (d.dataset.sure !== "1") { d.dataset.sure = "1"; d.textContent = "delete?"; setTimeout(() => { if (d.isConnected) { d.dataset.sure = ""; d.textContent = "✕"; } }, 3000); return; }
-    try { await deleteDoc(doc(db, "chat", d.dataset.cdel)); } catch (err) { say("Couldn't delete (" + (err.code || "error") + ")."); }
+    try { const m = chats.find(x => x.id === d.dataset.cdel); await deleteDoc(doc(db, "chat", d.dataset.cdel)); if (m && m.blob) deleteDoc(doc(db, "blobs", m.blob)).catch(() => {}); } catch (err) { say("Couldn't delete (" + (err.code || "error") + ")."); }
   });
   unsubs.push(onSnapshot(query(collection(db, "chat"), orderBy("at", "desc"), limit(300)), snap => {
     const prev = new Set(chats.map(m => m.id));
@@ -844,6 +871,12 @@ function chatUI() {
     if (chatOpen) markSeen();
     drawChat(chatOpen); badge();
   }, err => { $("chatM").innerHTML = `<div class="emp">Couldn't load the chat (${esc(err.code || "error")}). If this says permission-denied, the Firestore rules need the chat section.</div>`; }));
+}
+function linkify(t) {
+  return esc(t).replace(/https:\/\/[^\s<]+/g, u => {
+    const clean = u.replace(/&amp;/g, "&"), od = /sharepoint\.com|onedrive\.live\.com|1drv\.ms/i.test(clean);
+    return od ? `<a class="odl" href="${u}" target="_blank" rel="noopener">📄 Open in OneDrive</a>` : `<a href="${u}" target="_blank" rel="noopener">${u.length > 48 ? u.slice(0, 45) + "…" : u}</a>`;
+  });
 }
 function markSeen() { const last = chats.length ? chats[chats.length - 1].atIso : new Date().toISOString(); try { localStorage.setItem(chatKey(), last || ""); } catch (e) {} badge(); }
 function badge() {
@@ -860,7 +893,7 @@ function drawChat(scroll) {
     const d = new Date(m.atIso || Date.now()), dk = d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
     if (dk !== day) { day = dk; h += `<div class="dy">${esc(dk)}</div>`; }
     const mine = m.by === lc(me.email), [nm, col] = CHAT_NAMES[m.by] || [String(m.by || "").split("@")[0], "#8b889a"];
-    h += `<div class="mg${mine ? " me" : ""}" style="--uc:${col}">${mine ? "" : `<div class="nm">${esc(nm)}</div>`}<p>${esc(m.text)}</p><div class="tm">${d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}${mine || role === "admin" ? `<button class="dl" data-cdel="${esc(m.id)}" title="Delete message">✕</button>` : ""}</div></div>`;
+    h += `<div class="mg${mine ? " me" : ""}" style="--uc:${col}">${mine ? "" : `<div class="nm">${esc(nm)}</div>`}${m.thumb ? `<button class="cimg" data-cimg="${esc(m.id)}" title="Tap to view full size"><img src="${esc(m.thumb)}" alt="Photo"></button>` : ""}${m.thumb && !m.cap ? "" : `<p>${linkify(m.text)}</p>`}<div class="tm">${d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}${mine || role === "admin" ? `<button class="dl" data-cdel="${esc(m.id)}" title="Delete message">✕</button>` : ""}</div></div>`;
   });
   box.innerHTML = h;
   if (scroll || atBottom) box.scrollTop = box.scrollHeight;
