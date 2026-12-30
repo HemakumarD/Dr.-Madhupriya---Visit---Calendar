@@ -86,6 +86,24 @@ css.textContent = `
 #mailDlg .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.5rem}#mailDlg label{display:grid;gap:.2rem;font-size:.78rem;font-weight:700;margin-bottom:.4rem}
 #mailDlg input,#mailDlg select,#mailDlg textarea{font:inherit;font-weight:400;padding:.42rem .55rem;border:1px solid var(--line);border-radius:.55rem;background:var(--chip);color:inherit}
 #mailDlg .acts3{display:flex;gap:.5rem;justify-content:flex-end;margin-top:.6rem}
+#chatFab{position:fixed;right:1.1rem;bottom:4.9rem;z-index:92;width:58px;height:58px;border-radius:50%;border:0;cursor:pointer;color:#fff;background:linear-gradient(135deg,#00c9a7,#0b7f95);box-shadow:0 .6rem 1.4rem #0005;display:grid;place-items:center;font-size:1.6rem}
+#chatFab .bd{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:11px;background:#e52592;color:#fff;font-size:.75rem;font-weight:800;display:grid;place-items:center;padding:0 5px;border:2px solid #fff}
+#chatFab .bd[hidden]{display:none}
+#chatBox{position:fixed;right:1.1rem;bottom:1.1rem;z-index:97;width:min(390px,94vw);height:min(580px,78vh);display:flex;flex-direction:column;background:var(--card);color:var(--ink);border-radius:1.1rem;box-shadow:0 1.4rem 3rem #0006;overflow:hidden;font-family:Calibri,Carlito,"Segoe UI",sans-serif}
+#chatBox[hidden]{display:none}
+#chatBox .ch{display:flex;align-items:center;gap:.6rem;padding:.7rem .9rem;color:#fff;background:linear-gradient(135deg,#0b7f95,#00a88a)}
+#chatBox .ch b{display:block;font-size:1.02rem}#chatBox .ch small{opacity:.85;font-size:.76rem}#chatBox .ch button{margin-left:auto;background:#ffffff26;border:0;color:#fff;width:32px;height:32px;border-radius:50%;font-size:1.1rem;cursor:pointer}
+#chatBox .cm{flex:1;overflow-y:auto;padding:.8rem;display:flex;flex-direction:column;gap:.35rem;background:color-mix(in srgb,var(--chip) 70%,var(--card))}
+#chatBox .dy{align-self:center;font-size:.72rem;font-weight:800;color:var(--mute);background:var(--card);border-radius:1rem;padding:.12rem .7rem;margin:.4rem 0}
+#chatBox .mg{max-width:80%;align-self:flex-start;background:var(--card);border-radius:.9rem .9rem .9rem .25rem;padding:.4rem .65rem;box-shadow:0 1px 2px #0001;border-left:3px solid var(--uc)}
+#chatBox .mg.me{align-self:flex-end;background:#d9f5ee;color:#0e2a26;border-radius:.9rem .9rem .25rem .9rem;border-left:0;border-right:3px solid #00a88a}
+#chatBox .mg .nm{font-size:.74rem;font-weight:800;color:var(--uc)}#chatBox .mg p{margin:.05rem 0;white-space:pre-wrap;word-wrap:break-word;font-size:.95rem;line-height:1.35}
+#chatBox .mg .tm{font-size:.68rem;opacity:.6;text-align:right}#chatBox .mg .dl{border:0;background:none;color:inherit;opacity:.45;cursor:pointer;font-size:.7rem;padding:0 0 0 .4rem}
+#chatBox .mg .dl:hover{opacity:1;color:#d24b4b}
+#chatBox .ci{display:flex;gap:.5rem;padding:.6rem;border-top:1px solid var(--line);background:var(--card)}
+#chatBox textarea{flex:1;resize:none;font:inherit;font-size:.95rem;padding:.55rem .7rem;border:1px solid var(--line);border-radius:1.2rem;background:var(--chip);color:inherit;max-height:7rem}
+#chatBox .snd{border:0;width:44px;height:44px;border-radius:50%;background:#00a88a;color:#fff;font-size:1.1rem;cursor:pointer;flex:none}#chatBox .snd:disabled{opacity:.5}
+#chatBox .emp{margin:auto;text-align:center;color:var(--mute);font-size:.9rem;padding:1rem}
 #ptDlg .acts3{display:flex;gap:.5rem;justify-content:flex-end;flex-wrap:wrap;margin-top:.8rem}#ptDlg .msg{color:var(--red);font-size:.85rem;min-height:1.1rem;margin-top:.4rem}
 .logs .ch{color:var(--mute);font-size:.78rem}
 .logs .lf{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.4rem}
@@ -260,6 +278,7 @@ function stop() {
   document.querySelector(".who")?.remove(); $("signOutB")?.remove(); $("chPwB")?.remove(); $("impBar")?.remove();
   document.querySelector('[data-tabbtn="logs"]')?.remove(); document.querySelector('[data-tab="logs"]')?.remove(); $("fbFiles")?.remove(); $("fileDlg")?.remove();
   document.querySelector('[data-tabbtn="pts"]')?.remove(); $("fbPts")?.remove(); $("ptDlg")?.remove();
+  $("chatFab")?.remove(); $("chatBox")?.remove();
   document.querySelector('[data-tabbtn="mail"]')?.remove(); $("fbMail")?.remove(); $("mailDlg")?.remove(); window.__pts = null; window.__ptAdd = null; window.__ptByEv = {}; try { pts = []; } catch (e) {}
 }
 
@@ -297,6 +316,7 @@ function start(user) {
   filesUI();
   ptsUI();
   mailUI();
+  chatUI();
 }
 
 window.__sync = D => {
@@ -779,4 +799,69 @@ function mailForm() {
     try { await setDoc(doc(db, "bulletin", "m" + Date.now().toString(36)), row); log("mail-add", "", null, { act: sub, date: row.evDate }); d.hidden = true; say("Added to the mail bulletin."); }
     catch (err) { $("mSave").disabled = false; $("mMsg").textContent = "Couldn't save (" + (err.code || "error") + ")."; }
   };
+}
+
+
+/* ---------- Team chat: only Hemakumar, Deepan and Dr. Madhupriya ---------- */
+const CHAT_NAMES = { "hemakumar_dh@apollohospitals.com": ["Hemakumar D", "#0b7f95"], "deepankumar_r@apollohospitals.com": ["Deepan Kumar R", "#e2711d"], "drmadhupriya_rgs@apollohospitals.com": ["Dr. Madhupriya", "#c2479f"] };
+let chats = [], chatOpen = false, chatFirst = true;
+const chatKey = () => "acc-chat-seen-" + (me ? lc(me.email) : "");
+function chatUI() {
+  if ($("chatFab")) return;
+  const fab = document.createElement("button"); fab.id = "chatFab"; fab.title = "Team chat"; fab.setAttribute("aria-label", "Open team chat");
+  fab.innerHTML = `💬<span class="bd" hidden></span>`; document.body.appendChild(fab);
+  const box = document.createElement("div"); box.id = "chatBox"; box.hidden = true; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Team chat");
+  box.innerHTML = `<div class="ch"><span style="font-size:1.5rem">💬</span><div><b>Team chat</b><small>Hemakumar · Deepan · Dr. Madhupriya – only you three</small></div><button id="chatX" aria-label="Close chat">✕</button></div>
+    <div class="cm" id="chatM"><div class="emp">Loading…</div></div>
+    <div class="ci"><textarea id="chatT" rows="1" maxlength="1500" placeholder="Type a message…"></textarea><button class="snd" id="chatS" aria-label="Send">➤</button></div>`;
+  document.body.appendChild(box);
+  const open = v => { chatOpen = v; box.hidden = !v; fab.hidden = v; if (v) { markSeen(); drawChat(true); setTimeout(() => $("chatT").focus(), 50); } };
+  fab.onclick = () => open(true); $("chatX").onclick = () => open(false);
+  if (role === "viewer") { $("chatT").disabled = true; $("chatT").placeholder = "View only"; $("chatS").disabled = true; }
+  const send = async () => {
+    const t = $("chatT").value.trim(); if (!t) return;
+    $("chatS").disabled = true;
+    try {
+      await setDoc(doc(db, "chat", "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)), { by: lc(me.email), text: t, at: serverTimestamp(), atIso: new Date().toISOString() });
+      $("chatT").value = ""; $("chatT").style.height = "";
+    } catch (err) { say("Couldn't send (" + (err.code || "error") + "). If this says permission-denied, the Firestore rules need the chat section."); }
+    $("chatS").disabled = false; $("chatT").focus();
+  };
+  $("chatS").onclick = send;
+  $("chatT").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
+  $("chatT").addEventListener("input", e => { e.target.style.height = "auto"; e.target.style.height = Math.min(e.target.scrollHeight, 112) + "px"; });
+  $("chatM").addEventListener("click", async e => {
+    const d = e.target.closest("[data-cdel]"); if (!d) return;
+    if (d.dataset.sure !== "1") { d.dataset.sure = "1"; d.textContent = "delete?"; setTimeout(() => { if (d.isConnected) { d.dataset.sure = ""; d.textContent = "✕"; } }, 3000); return; }
+    try { await deleteDoc(doc(db, "chat", d.dataset.cdel)); } catch (err) { say("Couldn't delete (" + (err.code || "error") + ")."); }
+  });
+  unsubs.push(onSnapshot(query(collection(db, "chat"), orderBy("at", "desc"), limit(300)), snap => {
+    const prev = new Set(chats.map(m => m.id));
+    chats = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(a.atIso || "").localeCompare(String(b.atIso || "")));
+    const fresh = chats.filter(m => !prev.has(m.id) && m.by !== lc(me.email));
+    if (!chatFirst && !chatOpen && fresh.length) { const m = fresh[fresh.length - 1]; say(`💬 ${(CHAT_NAMES[m.by] || [m.by.split("@")[0]])[0]}: ${String(m.text).slice(0, 80)}`); }
+    chatFirst = false;
+    if (chatOpen) markSeen();
+    drawChat(chatOpen); badge();
+  }, err => { $("chatM").innerHTML = `<div class="emp">Couldn't load the chat (${esc(err.code || "error")}). If this says permission-denied, the Firestore rules need the chat section.</div>`; }));
+}
+function markSeen() { const last = chats.length ? chats[chats.length - 1].atIso : new Date().toISOString(); try { localStorage.setItem(chatKey(), last || ""); } catch (e) {} badge(); }
+function badge() {
+  let seen = ""; try { seen = localStorage.getItem(chatKey()) || ""; } catch (e) {}
+  const n = chats.filter(m => m.by !== lc(me.email) && String(m.atIso || "") > seen).length, b = document.querySelector("#chatFab .bd");
+  if (b) { b.hidden = !n; b.textContent = n > 99 ? "99+" : n; }
+}
+function drawChat(scroll) {
+  const box = $("chatM"); if (!box) return;
+  const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  if (!chats.length) { box.innerHTML = `<div class="emp">No messages yet.<br>Say hello to the team 👋</div>`; return; }
+  let day = "", h = "";
+  chats.forEach(m => {
+    const d = new Date(m.atIso || Date.now()), dk = d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+    if (dk !== day) { day = dk; h += `<div class="dy">${esc(dk)}</div>`; }
+    const mine = m.by === lc(me.email), [nm, col] = CHAT_NAMES[m.by] || [String(m.by || "").split("@")[0], "#8b889a"];
+    h += `<div class="mg${mine ? " me" : ""}" style="--uc:${col}">${mine ? "" : `<div class="nm">${esc(nm)}</div>`}<p>${esc(m.text)}</p><div class="tm">${d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}${mine || role === "admin" ? `<button class="dl" data-cdel="${esc(m.id)}" title="Delete message">✕</button>` : ""}</div></div>`;
+  });
+  box.innerHTML = h;
+  if (scroll || atBottom) box.scrollTop = box.scrollHeight;
 }
