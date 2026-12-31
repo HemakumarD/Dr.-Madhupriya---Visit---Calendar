@@ -282,6 +282,16 @@ input[type=checkbox]{width:1.3rem;height:1.3rem;min-height:0}
 .fbot em{justify-self:start;display:inline-flex;align-items:center;gap:.4rem;font-style:normal;font-weight:700;font-size:.8rem;color:#fff;background:#ffffff10;border:1px solid color-mix(in srgb,var(--bc) 70%,transparent);padding:.18rem .6rem;border-radius:1rem;box-shadow:0 0 10px -3px var(--bc)}
 .fbot em i{width:.5rem;height:.5rem;border-radius:50%;background:var(--bc);box-shadow:0 0 8px var(--bc);animation:fbp 1.4s infinite}
 .fbot .wire{position:absolute;left:3.75rem;top:.9rem;bottom:.9rem;width:2px;border-radius:2px;background:linear-gradient(var(--bc),transparent);box-shadow:0 0 8px var(--bc);opacity:.8}
+/* compact helpers: small tiles, one row on a wide screen; the description shows on hover */
+.croom{padding:.65rem .75rem}.croomh{margin-bottom:.45rem}.croomh h3{font-size:.95rem}
+.fbots{grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:.4rem}
+.fbot{grid-template-columns:2.3rem 1fr;gap:.05rem .45rem;padding:.3rem .5rem;border-radius:.7rem}
+.fbot svg{width:36px!important;height:44px!important;grid-row:span 2}
+.fbot b{font-size:.82rem;line-height:1.15}.fbot>span:not(.wire){display:none}
+.fbot em{font-size:.7rem;padding:.08rem .45rem;gap:.3rem;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block}
+.fbot em i{width:.4rem;height:.4rem;display:inline-block;vertical-align:middle;margin-inline-end:.25rem}
+.fbot .wire{display:none}
+#botChat .bcl{font-size:.76rem}
 @keyframes fbp{50%{opacity:.25}}
 
 #nextDr hr{border:0;border-top:1px solid rgba(255,255,255,.35);margin:.5rem 0}
@@ -927,7 +937,7 @@ function flowExtras(W,t,lanes,ST,pc){
     ["mail","Mail bot","#5b5bd6","Reads Outlook for Dr. Madhupriya mails and chases attachments into Files.",window.__mailFacts?(window.__mailFacts.pend?`${window.__mailFacts.pend} attachment${window.__mailFacts.pend>1?"s":""} to save`:`${window.__mailFacts.week} mail${window.__mailFacts.week===1?"":"s"} this week · all saved`):"Sign in to see mails"]];
   window.__roamInit&&window.__roamInit();
   window.__botFacts={nx,fl,ai,cm,aw,lt,pc,t,P,A,dd,fd,PBE:window.__ptByEv||{},FBE:window.__fileByEv||{}};
-  $("flowBots").innerHTML=B.map(([k,n,c,d,v],i)=>`<button class="fbot" data-bgo="${k}" style="--bc:${c}"><svg viewBox="-34 -46 68 84" width="52" height="64" aria-hidden="true">${k==="mail"&&window.mBot?window.mBot(0,0,.85,(window.__mailFacts||{}).pend||0):window.gBot(0,0,c,i)}</svg><span class="wire"></span><b>${n}</b><span>${d}</span><em><i></i>${esc(v)}</em></button>`).join("");
+  $("flowBots").innerHTML=B.map(([k,n,c,d,v],i)=>`<button class="fbot" data-bgo="${k}" style="--bc:${c}" title="${esc(n)} – ${esc(d)} Tap to see its list."><svg viewBox="-34 -46 68 84" width="52" height="64" aria-hidden="true">${k==="mail"&&window.mBot?window.mBot(0,0,.85,(window.__mailFacts||{}).pend||0):window.gBot(0,0,c,i)}</svg><span class="wire"></span><b>${n}</b><span>${d}</span><em><i></i>${esc(v)}</em></button>`).join("");
 }
 document.addEventListener("click",ev=>{
   const pa=ev.target.closest("[data-ptadd]");if(pa){ev.stopPropagation();const e=window.__ev(pa.dataset.ptadd);if(e&&window.__ptAdd)window.__ptAdd({evId:String(e.id),appt:e.date,src:"AIC OPD",city:String(e.loc||"").replace(/\s*\(.*\)/,""),refTo:"Dr. R.G.S. Madhupriya"});else say2("Patient tracker loads after sign-in.");return;}
