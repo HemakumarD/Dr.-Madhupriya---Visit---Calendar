@@ -95,7 +95,9 @@ css.textContent = `
 #mRoam .bub{position:absolute;bottom:calc(100% - 4px);left:90px;width:max-content;max-width:250px;background:#1d2b44;color:#fff;font-size:.8rem;line-height:1.3;padding:.45rem .65rem;border-radius:.8rem .8rem .8rem .2rem;box-shadow:0 6px 18px #0b1a2b40;opacity:0;transform:translateY(6px);transition:.25s;pointer-events:none}
 #mRoam.edgeR .bub{left:auto;right:90px;border-radius:.8rem .8rem .2rem .8rem}#mRoam .bub.on{opacity:1;transform:none}
 #mRoam .atv{transform-box:fill-box;transform-origin:center;transition:transform .6s}#mRoam.goL .atv{transform:scaleX(-1)}
-#mRoam.walk{pointer-events:none}#mRoam .atWh{transform-box:fill-box;transform-origin:center}#mRoam.walk .atWh{animation:pmSpin 1.6s linear infinite}
+#mRoam.walk{pointer-events:none}
+.mVis{position:absolute;width:74px;height:96px;z-index:5;pointer-events:none}.mVis svg{width:74px;height:90px;display:block;transform:scaleX(-1)}.mVis.goR svg{transform:none}.mVis.walk svg{animation:pmBob .35s ease-in-out infinite alternate}.mVis .vn{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);color:#fff;font-size:.62rem;font-weight:800;border-radius:1rem;padding:.05rem .45rem;white-space:nowrap}
+.mVis .bub{position:absolute;bottom:calc(100% - 2px);right:30px;width:max-content;max-width:230px;background:#fff;color:#1d2b44;border:2px solid #1d2b44;font-size:.8rem;line-height:1.3;padding:.4rem .6rem;border-radius:.8rem .8rem .2rem .8rem;box-shadow:0 6px 18px #0b1a2b30;opacity:0;transform:translateY(6px);transition:.25s}.mVis .bub.on{opacity:1;transform:none}#mRoam .atWh{transform-box:fill-box;transform-origin:center}#mRoam.walk .atWh{animation:pmSpin 1.6s linear infinite}
 #mRoam .puffs,#mRoam .beam{opacity:0}#mRoam.walk .puffs{animation:atPuff 1.4s ease-out infinite}#mRoam.walk .beam{opacity:.8}
 #mRoam.walk .atvRide{animation:atBump 1.1s ease-in-out infinite}
 #mRoam .crank{transform-box:fill-box;transform-origin:center}#mRoam.walk .crank{animation:pmSpin 1.2s linear infinite}
@@ -975,11 +977,41 @@ const mRoam = (() => {
     return true;
   }
   const inView = node => { const sc = node.closest(".mw"); if (!sc) return true; const a = sc.getBoundingClientRect(), b = node.getBoundingClientRect(); return b.top >= a.top + 34 && b.bottom <= a.bottom - 4; };
+  /* now and then a patrol bot walks into the Mail bulletin tab, asks the postman something, gets an answer from the mails and walks off */
+  let visitN = 0, vk = 0;
+  const VISITORS = [
+    ["AIC chaser", "#1a73e8", 2, () => "Postman, any reply from the AIC team?", () => {
+      const m = mails.find(x => /AIC/i.test([x.subject, x.status, x.from, x.to].join(" ")));
+      return m ? `Latest on AIC (${String(m.at || "").slice(0, 10)}, ${m.from || "—"}): ${m.status || m.subject}` : "No AIC mail yet – I'm watching Outlook for it."; }],
+    ["Planner bot", "#3180a2", 0, () => "Anything in the mails that changes the plan?", () => {
+      const m = mails.find(x => x.evDate);
+      return m ? `Yes – a mail about ${new Date(m.evDate + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" })}: ${m.status || m.subject}. Check that day on the calendar.` : "Nothing date-related in the mails right now."; }],
+    ["Alert bot", "#c5221f", 4, () => "Any attachments still not saved?", () => {
+      const n = attPending().length; return n ? `${n} mail${n > 1 ? "s" : ""} still ${n > 1 ? "have" : "has"} files waiting – I'm riding round to remind everyone!` : "None – every attachment is in Files ✓"; }]
+  ];
+  async function visit() {
+    const s = sec(), hp = homeXY(); if (!hp) return;
+    await home();
+    const [nm, col, idx, q, a] = VISITORS[vk++ % VISITORS.length];
+    const v = document.createElement("div"); v.className = "mVis"; v.title = nm;
+    v.innerHTML = `<div class="bub"></div><svg viewBox="-34 -46 68 84" aria-hidden="true">${window.gBot ? window.gBot(0, 0, col, idx) : ""}</svg><span class="vn" style="background:${col}">${esc(nm)}</span>`;
+    s.appendChild(v);
+    const y = hp.y + 150 - 96, x0 = s.clientWidth - 80, x1 = Math.min(s.clientWidth - 80, hp.x + 176);
+    v.style.transition = "none"; v.style.left = x0 + "px"; v.style.top = y + "px"; void v.offsetWidth;
+    const t = Math.min(8, Math.max(1.5, (x0 - x1) / 70)); v.style.transition = `left ${t}s linear`; v.classList.add("walk"); v.style.left = x1 + "px";
+    await wait(t * 1000 + 150); v.classList.remove("walk");
+    const vb = v.querySelector(".bub"); vb.textContent = q(); vb.classList.add("on"); await wait(3000); vb.classList.remove("on");
+    await say(a(), 5200);
+    vb.textContent = "Thanks, postman! 👍"; vb.classList.add("on"); await wait(1600); vb.classList.remove("on");
+    v.classList.add("walk", "goR"); v.style.left = x0 + "px"; await wait(t * 1000 + 150);
+    v.style.transition = "opacity .5s"; v.style.opacity = "0"; await wait(550); v.remove();
+  }
   async function tick() {
     const s = sec(); if (busy || !s || s.hidden || s.offsetParent === null || document.hidden || !ensure()) return;
     let off = false; try { off = localStorage.getItem("acc-roam") === "off"; } catch (e) {}
     if (off) { if (!el.classList.contains("walk")) home(true); return; }
     busy = true;
+    if (mails.length && ++visitN % 6 === 1) { try { await visit(); } finally { busy = false; } return; }
     try {
       const P = attPending();
       if (P.length) {
