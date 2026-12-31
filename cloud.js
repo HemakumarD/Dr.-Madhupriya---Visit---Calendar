@@ -105,7 +105,7 @@ header .tools .chip,header .tools summary.chip{min-height:2.4rem;display:inline-
 #mRoam.edgeR .bub{left:auto;right:90px;border-radius:.8rem .8rem .2rem .8rem}#mRoam .bub.on{opacity:1;transform:none}
 #mRoam .atv{transform-box:fill-box;transform-origin:center;transition:transform .6s}#mRoam.goL .atv{transform:scaleX(-1)}
 #mRoam.walk{pointer-events:none}
-.mVis{position:absolute;width:74px;height:96px;z-index:5;pointer-events:none}.mVis svg{width:74px;height:90px;display:block;transform:scaleX(-1)}.mVis.goR svg{transform:none}.mVis.walk svg{animation:pmBob .35s ease-in-out infinite alternate}.mVis .vn{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);color:#fff;font-size:.62rem;font-weight:800;border-radius:1rem;padding:.05rem .45rem;white-space:nowrap}
+.mVis{position:absolute;width:74px;height:96px;z-index:5;pointer-events:none}.mVis svg{width:74px;height:90px;display:block}.mVis .vn{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);color:#fff;font-size:.62rem;font-weight:800;border-radius:1rem;padding:.05rem .45rem;white-space:nowrap}
 .mVis .bub{position:absolute;bottom:calc(100% - 2px);right:30px;width:max-content;max-width:230px;background:#fff;color:#1d2b44;border:2px solid #1d2b44;font-size:.8rem;line-height:1.3;padding:.4rem .6rem;border-radius:.8rem .8rem .2rem .8rem;box-shadow:0 6px 18px #0b1a2b30;opacity:0;transform:translateY(6px);transition:.25s}.mVis .bub.on{opacity:1;transform:none}#mRoam .atWh{transform-box:fill-box;transform-origin:center}#mRoam.walk .atWh{animation:pmSpin 1.6s linear infinite}
 #mRoam .puffs,#mRoam .beam{opacity:0}#mRoam.walk .puffs{animation:atPuff 1.4s ease-out infinite}#mRoam.walk .beam{opacity:.8}
 #mRoam.walk .atvRide{animation:atBump 1.1s ease-in-out infinite}
@@ -1008,12 +1008,12 @@ const mRoam = (() => {
     s.appendChild(v);
     const y = hp.y + 150 - 96, x0 = s.clientWidth - 80, x1 = Math.min(s.clientWidth - 80, hp.x + 176);
     v.style.transition = "none"; v.style.left = x0 + "px"; v.style.top = y + "px"; void v.offsetWidth;
-    const t = Math.min(8, Math.max(1.5, (x0 - x1) / 70)); v.style.transition = `left ${t}s linear`; v.classList.add("walk"); v.style.left = x1 + "px";
+    const t = Math.min(8, Math.max(1.5, (x0 - x1) / 70)); v.style.transition = `left ${t}s linear`; v.classList.add("walk", "goL"); v.style.left = x1 + "px";
     await wait(t * 1000 + 150); v.classList.remove("walk");
     const vb = v.querySelector(".bub"); vb.textContent = q(); vb.classList.add("on"); await wait(3000); vb.classList.remove("on");
     await say(a(), 5200);
     vb.textContent = "Thanks, postman! 👍"; vb.classList.add("on"); await wait(1600); vb.classList.remove("on");
-    v.classList.add("walk", "goR"); v.style.left = x0 + "px"; await wait(t * 1000 + 150);
+    v.classList.remove("goL"); v.classList.add("walk"); v.style.left = x0 + "px"; await wait(t * 1000 + 150);
     v.style.transition = "opacity .5s"; v.style.opacity = "0"; await wait(550); v.remove();
   }
   async function tick() {
