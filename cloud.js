@@ -82,7 +82,7 @@ css.textContent = `
 #fbMail .mst{font-weight:700}#fbMail .who2{font-size:.78rem;color:var(--mute)}#fbMail .auto{font-size:.68rem;color:var(--teal);font-weight:800}
 #fbMail .lk2{color:var(--brand);font-weight:700;text-decoration:none;white-space:nowrap}#fbMail .evl{all:unset;cursor:pointer;color:var(--brand);font-weight:700;text-decoration:underline;white-space:nowrap}
 #fbMail .mbot{display:flex;gap:.8rem;align-items:flex-start;margin:.7rem 0 .2rem;padding:.7rem .8rem;border-radius:.9rem;background:linear-gradient(135deg,#5b5bd61a,#0b7f9514);border:1px solid #5b5bd640}
-#fbMail{position:relative}#fbMail .mdock{width:372px;height:160px;flex:none;position:relative}#fbMail .mdock .pbox2{position:absolute;left:122px;top:22px;width:92px;height:138px}#fbMail .mdock .pbox2 svg{width:100%;height:100%}#fbMail .mdock .pbox{position:absolute;left:0;top:0;width:128px;height:160px}#fbMail .mdock .pbox svg{width:100%;height:100%}
+#fbMail{position:relative}#fbMail .mdock{width:290px;height:160px;flex:none;position:relative}#fbMail .mdock .pbox2{position:absolute;left:0;top:0;width:107px;height:160px}#fbMail .mdock .pbox2 svg{width:100%;height:100%}#fbMail .mdock .pbox{position:absolute;left:0;top:0;width:128px;height:160px}#fbMail .mdock .pbox svg{width:100%;height:100%}
 @media (max-width:640px){#fbMail .mbot{flex-direction:column}}
 #mRoam{position:absolute;left:0;top:0;width:168px;height:150px;z-index:5;transition:left 2s linear,top 2s linear;cursor:pointer}
 #mRoam svg{width:168px;height:150px;overflow:visible;display:block}
@@ -836,7 +836,7 @@ function drawMailBot() {
   const box = $("mBot"); if (!box) return;
   const P = attPending(), wk = new Date(Date.now() - 7 * 864e5).toISOString(), recent = mails.filter(m => (m.at || "") >= wk), lastM = mails[0];
   window.__mailFacts = { pend: P.length, week: recent.length, total: mails.length, last: lastM ? { from: lastM.from || "", status: lastM.status || lastM.subject || "", date: String(lastM.at || "").slice(0, 10) } : null };
-  const svg = `<div class="mdock" id="mDock"><div class="pbox" title="Mail box">${window.mailBox ? window.mailBox(P.length) : ""}</div><div class="pbox2" title="Post box">${window.redPostBox ? window.redPostBox(P.length) : ""}</div></div>`;
+  const svg = `<div class="mdock" id="mDock"><div class="pbox2" title="India Post box">${window.redPostBox ? window.redPostBox(P.length) : ""}</div></div>`;
   let body;
   if (P.length) {
     body = `<p>I found <b>${P.length} mail${P.length > 1 ? "s" : ""} with attachments</b> that ${P.length > 1 ? "are" : "is"} not in <b>Files</b> yet. Please save ${P.length > 1 ? "them" : "it"} so all three of you have ${P.length > 1 ? "them" : "it"} in one place:</p>
@@ -879,7 +879,7 @@ const mRoam = (() => {
     const cy = parseFloat(el.style.top) || 0;
     await leg(x, cy); await leg(x, y); el.classList.remove("walk"); try { el.querySelector("svg").pauseAnimations(); } catch (e) {}
   }
-  function homeXY() { const d = $("mDock"); if (!d) return null; const p = rel(d); return { x: p.x + 206, y: p.y + 10 }; }
+  function homeXY() { const d = $("mDock"); if (!d) return null; const p = rel(d); return { x: p.x + 112, y: p.y + 10 }; }
   async function home(now) { const p = homeXY(); if (!p) return; if (now) place(p.x, p.y, false); else await moveTo(p.x, p.y); }
   async function say(t, ms) { el.classList.remove("goL"); const b = el.querySelector(".bub"); b.textContent = t; b.classList.add("on"); el.classList.add("talk"); await wait(ms || 4200); b.classList.remove("on"); el.classList.remove("talk"); }
   function ensure() {
