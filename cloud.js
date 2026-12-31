@@ -82,15 +82,19 @@ css.textContent = `
 #fbMail .mst{font-weight:700}#fbMail .who2{font-size:.78rem;color:var(--mute)}#fbMail .auto{font-size:.68rem;color:var(--teal);font-weight:800}
 #fbMail .lk2{color:var(--brand);font-weight:700;text-decoration:none;white-space:nowrap}#fbMail .evl{all:unset;cursor:pointer;color:var(--brand);font-weight:700;text-decoration:underline;white-space:nowrap}
 #fbMail .mbot{display:flex;gap:.8rem;align-items:flex-start;margin:.7rem 0 .2rem;padding:.7rem .8rem;border-radius:.9rem;background:linear-gradient(135deg,#5b5bd61a,#0b7f9514);border:1px solid #5b5bd640}
-#fbMail{position:relative}#fbMail .mdock{width:92px;height:96px;flex:none}
-#mRoam{position:absolute;left:0;top:0;width:92px;height:96px;z-index:5;transition:left 1.5s ease-in-out,top 1.5s ease-in-out;cursor:pointer}
-#mRoam svg{width:92px;height:96px;overflow:visible;display:block}
-#mRoam .bub{position:absolute;bottom:calc(100% - 4px);left:40px;width:max-content;max-width:250px;background:#1d2b44;color:#fff;font-size:.8rem;line-height:1.3;padding:.45rem .65rem;border-radius:.8rem .8rem .8rem .2rem;box-shadow:0 6px 18px #0b1a2b40;opacity:0;transform:translateY(6px);transition:.25s;pointer-events:none}
-#mRoam.edgeR .bub{left:auto;right:40px;border-radius:.8rem .8rem .2rem .8rem}#mRoam .bub.on{opacity:1;transform:none}
-#mRoam.walk .pmWh{animation:pmSpin .45s linear infinite;transform-box:fill-box;transform-origin:center}
-#mRoam.walk svg{animation:pmBob .3s ease-in-out infinite alternate}
+#fbMail{position:relative}#fbMail .mdock{width:132px;height:100px;flex:none}
+#mRoam{position:absolute;left:0;top:0;width:132px;height:100px;z-index:5;transition:left 2s linear,top 2s linear;cursor:pointer}
+#mRoam svg{width:132px;height:100px;overflow:visible;display:block}
+#mRoam .bub{position:absolute;bottom:calc(100% - 4px);left:62px;width:max-content;max-width:250px;background:#1d2b44;color:#fff;font-size:.8rem;line-height:1.3;padding:.45rem .65rem;border-radius:.8rem .8rem .8rem .2rem;box-shadow:0 6px 18px #0b1a2b40;opacity:0;transform:translateY(6px);transition:.25s;pointer-events:none}
+#mRoam.edgeR .bub{left:auto;right:62px;border-radius:.8rem .8rem .2rem .8rem}#mRoam .bub.on{opacity:1;transform:none}
+#mRoam .atv{transform-box:fill-box;transform-origin:center;transition:transform .6s}#mRoam.goL .atv{transform:scaleX(-1)}
+#mRoam.walk{pointer-events:none}#mRoam .atWh{transform-box:fill-box;transform-origin:center}#mRoam.walk .atWh{animation:pmSpin 1.6s linear infinite}
+#mRoam .puffs,#mRoam .beam{opacity:0}#mRoam.walk .puffs{animation:atPuff 1.4s ease-out infinite}#mRoam.walk .beam{opacity:.8}
+#mRoam.walk .atvRide{animation:atBump 1.1s ease-in-out infinite}
+@keyframes atBump{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-1.5px) rotate(-1.5deg)}50%{transform:translateY(.5px) rotate(.8deg)}75%{transform:translateY(-1px) rotate(1.4deg)}}
+@keyframes atPuff{0%{opacity:.9;transform:translateX(0) scale(.6)}100%{opacity:0;transform:translateX(-10px) scale(1.4)}}
 #mRoam.talk .pmArm{animation:pmWave .45s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:100% 50%}
-@keyframes pmSpin{to{transform:rotate(360deg)}}@keyframes pmBob{to{transform:translateY(-2px)}}@keyframes pmWave{from{transform:rotate(-10deg)}to{transform:rotate(28deg)}}
+#mRoam.talk .atv .pmArm{transform-origin:0% 50%;animation-duration:.6s}@keyframes pmSpin{to{transform:rotate(360deg)}}@keyframes pmBob{to{transform:translateY(-2px)}}@keyframes pmWave{from{transform:rotate(-10deg)}to{transform:rotate(28deg)}}
 .mhl{animation:mhl .9s ease-in-out 4}@keyframes mhl{50%{box-shadow:0 0 0 6px #e2711d66;transform:scale(1.08)}}#fbMail .mbb{flex:1;min-width:0}#fbMail .mbb>b{color:#5b5bd6}#fbMail .mbb p{margin:.15rem 0 .4rem}
 #fbMail .msteps{margin:.2rem 0 .5rem;padding-inline-start:1.2rem;font-size:.85rem}#fbMail .msteps li{margin:.1rem 0}
 #fbMail .mpc{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;justify-content:space-between;background:var(--card,#fff);border:1px solid var(--line);border-inline-start:4px solid #5b5bd6;border-radius:.6rem;padding:.4rem .6rem;margin:.3rem 0}
@@ -821,24 +825,37 @@ function drawMailBot() {
 const mRoam = (() => {
   let el = null, timer = null, turn = 0, busy = false, idle = 0;
   const sec = () => $("fbMail");
-  const art = () => window.mBot ? window.mBot(0, 0, 1, attPending().length) : "";
+  const art = () => window.mBotATV ? window.mBotATV(attPending().length) : "";
   const wait = ms => new Promise(r => setTimeout(r, ms));
   function rel(node) { const a = sec().getBoundingClientRect(), b = node.getBoundingClientRect(); return { x: b.left - a.left, y: b.top - a.top, w: b.width, h: b.height }; }
   function place(x, y, anim) {
-    const s = sec(); x = Math.max(0, Math.min(s.clientWidth - 92, x)); y = Math.max(0, y);
+    const s = sec(); x = Math.max(0, Math.min(s.clientWidth - 132, x)); y = Math.max(0, y);
     if (!anim) el.style.transition = "none";
     el.classList.toggle("edgeR", x > s.clientWidth - 300); el.style.left = x + "px"; el.style.top = y + "px";
     if (!anim) { void el.offsetWidth; el.style.transition = ""; }
   }
-  async function moveTo(x, y) { const ox = el.style.left, oy = el.style.top; place(x, y, true); if (el.style.left === ox && el.style.top === oy) return; el.classList.add("walk"); await wait(1550); el.classList.remove("walk"); }
+  const SPEED = 55; /* pixels per second – an easy ATV pace */
+  async function leg(x, y) {
+    const cx = parseFloat(el.style.left) || 0, cy = parseFloat(el.style.top) || 0, d = Math.hypot(x - cx, y - cy);
+    if (d < 2) return;
+    const t = Math.min(9, Math.max(1.2, d / SPEED));
+    if (Math.abs(x - cx) > 2) el.classList.toggle("goL", x < cx);
+    el.style.transitionDuration = t + "s"; el.classList.add("walk"); place(x, y, true);
+    await wait(t * 1000 + 120);
+  }
+  async function moveTo(x, y) {
+    const s = sec(); x = Math.max(0, Math.min(s.clientWidth - 132, x)); y = Math.max(0, y);
+    const cy = parseFloat(el.style.top) || 0;
+    await leg(x, cy); await leg(x, y); el.classList.remove("walk");
+  }
   function homeXY() { const d = $("mDock"); return d ? rel(d) : null; }
   async function home(now) { const p = homeXY(); if (!p) return; if (now) place(p.x, p.y, false); else await moveTo(p.x, p.y); }
-  async function say(t, ms) { const b = el.querySelector(".bub"); b.textContent = t; b.classList.add("on"); el.classList.add("talk"); await wait(ms || 4200); b.classList.remove("on"); el.classList.remove("talk"); }
+  async function say(t, ms) { el.classList.remove("goL"); const b = el.querySelector(".bub"); b.textContent = t; b.classList.add("on"); el.classList.add("talk"); await wait(ms || 4200); b.classList.remove("on"); el.classList.remove("talk"); }
   function ensure() {
     const s = sec(); if (!s) return false;
     if (!el || !el.isConnected) {
       el = document.createElement("div"); el.id = "mRoam"; el.title = "Mail bot – tap to see the attachments to save";
-      el.innerHTML = `<div class="bub"></div><svg viewBox="-40 -46 80 84" aria-hidden="true">${art()}</svg>`;
+      el.innerHTML = `<div class="bub"></div><svg viewBox="-66 -62 132 102" aria-hidden="true">${art()}</svg>`;
       el.onclick = () => { const b = $("mBot"); if (b) b.scrollIntoView({ behavior: "smooth", block: "center" }); };
       s.appendChild(el); home(true);
     }
@@ -859,7 +876,7 @@ const mRoam = (() => {
         const onScreen = b => { const q = b.getBoundingClientRect(); return q.top >= 90 && q.bottom <= innerHeight - 10; };
         const tb = btns.find(b => b.closest("#mT") && onScreen(b)) || btns.find(b => b.closest("#mBot") && onScreen(b)) || btns.find(onScreen) || btns.find(b => b.closest("#mBot"));
         if (tb) {
-          const r = rel(tb), g = rel(tb.closest(".mab") || tb); await moveTo(g.x - 90, r.y + r.h - 90);
+          const r = rel(tb), g = rel(tb.closest(".mab") || tb); await moveTo(g.x - 134, r.y + r.h - 98);
           tb.classList.add("mhl");
           const L = attList(m).slice(attSaved(m));
           await say(`📎 ${L.slice(0, 2).join(", ")}${L.length > 2 ? ` +${L.length - 2} more` : ""} from ${m.from || "this mail"}. ⬇ Open the mail, download it, then tap 📁 Save to Files.`, 5600);
@@ -871,7 +888,7 @@ const mRoam = (() => {
         const lines = mails.length ? ["✓ All attachments are saved in Files. Nice work!", `📬 ${f.week || 0} mail${f.week === 1 ? "" : "s"} about Dr. Madhupriya this week.`, nc ? `🕑 My next Outlook round is ${nc}.` : ""].filter(Boolean)
           : ["📮 No mails yet – I'll bring them in from Outlook."];
         const t = lines[turn++ % lines.length], f2 = $("mF");
-        if (f2 && turn % 2 === 0) { const r = rel(f2); await moveTo(s.clientWidth - 120, r.y - 70); await say(t, 3600); await home(); }
+        if (f2 && turn % 2 === 0) { const r = rel(f2); await moveTo(s.clientWidth - 150, r.y - 78); await say(t, 3600); await home(); }
         else { await home(); await say(t, 3600); }
       } else await home();
     } finally { busy = false; }
