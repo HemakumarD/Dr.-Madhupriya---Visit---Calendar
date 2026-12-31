@@ -301,13 +301,14 @@ addEventListener("online", () => { if (!syncLive && $("syncB")) $("syncB").textC
 /* ---------- who is online: each device sends a small "I'm here" every minute while the app is open ---------- */
 let presence = [], presTimer = null, presDrawT = null;
 const devKind = () => {
-  const app = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true, mob = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  if (/[?&]source=app\b/.test(location.search)) sessionStorage.setItem("acc-src-app", "1");
+  const app = ["standalone", "minimal-ui", "fullscreen", "window-controls-overlay"].some(m => matchMedia(`(display-mode: ${m})`).matches) || navigator.standalone === true || sessionStorage.getItem("acc-src-app") === "1" || document.referrer.startsWith("android-app://"), mob = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
   return mob ? (app ? "mobile-app" : "mobile-web") : (app ? "desktop-app" : "web");
 };
 const DEV = { "mobile-app": ["📱", "Mobile app"], "mobile-web": ["📱", "Mobile browser"], "desktop-app": ["💻", "Desktop app"], "web": ["🌐", "Web browser"] };
 function presenceStart(user) {
   let did = localStorage.getItem("acc-dev-id"); if (!did) { did = Math.random().toString(36).slice(2, 10); localStorage.setItem("acc-dev-id", did); }
-  const ref = doc(db, "presence", user.uid + "_" + did);
+  const ref = doc(db, "presence", user.uid + "_" + did + "_" + devKind()); /* the app and a browser tab on the same computer share storage, so keep one note per kind */
   const beat = state => setDoc(ref, { email: lc(user.email), device: devKind(), state, t: serverTimestamp() }).catch(() => {});
   beat(document.hidden ? "away" : "active");
   clearInterval(presTimer); presTimer = setInterval(() => { if (me) beat(document.hidden ? "away" : "active"); }, 60000);
