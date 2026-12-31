@@ -82,12 +82,12 @@ css.textContent = `
 #fbMail .mst{font-weight:700}#fbMail .who2{font-size:.78rem;color:var(--mute)}#fbMail .auto{font-size:.68rem;color:var(--teal);font-weight:800}
 #fbMail .lk2{color:var(--brand);font-weight:700;text-decoration:none;white-space:nowrap}#fbMail .evl{all:unset;cursor:pointer;color:var(--brand);font-weight:700;text-decoration:underline;white-space:nowrap}
 #fbMail .mbot{display:flex;gap:.8rem;align-items:flex-start;margin:.7rem 0 .2rem;padding:.7rem .8rem;border-radius:.9rem;background:linear-gradient(135deg,#5b5bd61a,#0b7f9514);border:1px solid #5b5bd640}
-#fbMail{position:relative}#fbMail .mdock{width:236px;height:150px;flex:none;position:relative}#fbMail .mdock .pbox{position:absolute;left:0;top:0;width:100px;height:150px}#fbMail .mdock .pbox svg{width:100%;height:100%}
+#fbMail{position:relative}#fbMail .mdock{width:300px;height:160px;flex:none;position:relative}#fbMail .mdock .pbox{position:absolute;left:0;top:0;width:128px;height:160px}#fbMail .mdock .pbox svg{width:100%;height:100%}
 @media (max-width:640px){#fbMail .mbot{flex-direction:column}}
-#mRoam{position:absolute;left:0;top:0;width:132px;height:100px;z-index:5;transition:left 2s linear,top 2s linear;cursor:pointer}
-#mRoam svg{width:132px;height:100px;overflow:visible;display:block}
-#mRoam .bub{position:absolute;bottom:calc(100% - 4px);left:62px;width:max-content;max-width:250px;background:#1d2b44;color:#fff;font-size:.8rem;line-height:1.3;padding:.45rem .65rem;border-radius:.8rem .8rem .8rem .2rem;box-shadow:0 6px 18px #0b1a2b40;opacity:0;transform:translateY(6px);transition:.25s;pointer-events:none}
-#mRoam.edgeR .bub{left:auto;right:62px;border-radius:.8rem .8rem .2rem .8rem}#mRoam .bub.on{opacity:1;transform:none}
+#mRoam{position:absolute;left:0;top:0;width:168px;height:150px;z-index:5;transition:left 2s linear,top 2s linear;cursor:pointer}
+#mRoam svg{width:168px;height:150px;overflow:visible;display:block}
+#mRoam .bub{position:absolute;bottom:calc(100% - 4px);left:90px;width:max-content;max-width:250px;background:#1d2b44;color:#fff;font-size:.8rem;line-height:1.3;padding:.45rem .65rem;border-radius:.8rem .8rem .8rem .2rem;box-shadow:0 6px 18px #0b1a2b40;opacity:0;transform:translateY(6px);transition:.25s;pointer-events:none}
+#mRoam.edgeR .bub{left:auto;right:90px;border-radius:.8rem .8rem .2rem .8rem}#mRoam .bub.on{opacity:1;transform:none}
 #mRoam .atv{transform-box:fill-box;transform-origin:center;transition:transform .6s}#mRoam.goL .atv{transform:scaleX(-1)}
 #mRoam.walk{pointer-events:none}#mRoam .atWh{transform-box:fill-box;transform-origin:center}#mRoam.walk .atWh{animation:pmSpin 1.6s linear infinite}
 #mRoam .puffs,#mRoam .beam{opacity:0}#mRoam.walk .puffs{animation:atPuff 1.4s ease-out infinite}#mRoam.walk .beam{opacity:.8}
@@ -831,7 +831,7 @@ const mRoam = (() => {
   const wait = ms => new Promise(r => setTimeout(r, ms));
   function rel(node) { const a = sec().getBoundingClientRect(), b = node.getBoundingClientRect(); return { x: b.left - a.left, y: b.top - a.top, w: b.width, h: b.height }; }
   function place(x, y, anim) {
-    const s = sec(); x = Math.max(0, Math.min(s.clientWidth - 132, x)); y = Math.max(0, y);
+    const s = sec(); x = Math.max(0, Math.min(s.clientWidth - 168, x)); y = Math.max(0, y);
     if (!anim) el.style.transition = "none";
     el.classList.toggle("edgeR", x > s.clientWidth - 300); el.style.left = x + "px"; el.style.top = y + "px";
     if (!anim) { void el.offsetWidth; el.style.transition = ""; }
@@ -842,22 +842,22 @@ const mRoam = (() => {
     if (d < 2) return;
     const t = Math.min(9, Math.max(1.2, d / SPEED));
     if (Math.abs(x - cx) > 2) el.classList.toggle("goL", x < cx);
-    el.style.transitionDuration = t + "s"; el.classList.add("walk"); place(x, y, true);
+    el.style.transitionDuration = t + "s"; el.classList.add("walk"); try { el.querySelector("svg").unpauseAnimations(); } catch (e) {} place(x, y, true);
     await wait(t * 1000 + 120);
   }
   async function moveTo(x, y) {
-    const s = sec(); x = Math.max(0, Math.min(s.clientWidth - 132, x)); y = Math.max(0, y);
+    const s = sec(); x = Math.max(0, Math.min(s.clientWidth - 168, x)); y = Math.max(0, y);
     const cy = parseFloat(el.style.top) || 0;
-    await leg(x, cy); await leg(x, y); el.classList.remove("walk");
+    await leg(x, cy); await leg(x, y); el.classList.remove("walk"); try { el.querySelector("svg").pauseAnimations(); } catch (e) {}
   }
-  function homeXY() { const d = $("mDock"); if (!d) return null; const p = rel(d); return { x: p.x + 102, y: p.y + 48 }; }
+  function homeXY() { const d = $("mDock"); if (!d) return null; const p = rel(d); return { x: p.x + 128, y: p.y + 10 }; }
   async function home(now) { const p = homeXY(); if (!p) return; if (now) place(p.x, p.y, false); else await moveTo(p.x, p.y); }
   async function say(t, ms) { el.classList.remove("goL"); const b = el.querySelector(".bub"); b.textContent = t; b.classList.add("on"); el.classList.add("talk"); await wait(ms || 4200); b.classList.remove("on"); el.classList.remove("talk"); }
   function ensure() {
     const s = sec(); if (!s) return false;
     if (!el || !el.isConnected) {
       el = document.createElement("div"); el.id = "mRoam"; el.title = "Mail bot – tap to see the attachments to save";
-      el.innerHTML = `<div class="bub"></div><svg viewBox="-66 -62 132 102" aria-hidden="true">${art()}</svg>`;
+      el.innerHTML = `<div class="bub"></div><svg viewBox="-84 -108 168 150" aria-hidden="true">${art()}</svg>`; try { el.querySelector("svg").pauseAnimations(); } catch (e) {}
       el.onclick = () => { const b = $("mBot"); if (b) b.scrollIntoView({ behavior: "smooth", block: "center" }); };
       s.appendChild(el); home(true);
     }
@@ -878,7 +878,7 @@ const mRoam = (() => {
         const onScreen = b => { const q = b.getBoundingClientRect(); return q.top >= 90 && q.bottom <= innerHeight - 10; };
         const tb = btns.find(b => b.closest("#mT") && onScreen(b)) || btns.find(b => b.closest("#mBot") && onScreen(b)) || btns.find(onScreen) || btns.find(b => b.closest("#mBot"));
         if (tb) {
-          const r = rel(tb), g = rel(tb.closest(".mab") || tb); await moveTo(g.x - 134, r.y + r.h - 98);
+          const r = rel(tb), g = rel(tb.closest(".mab") || tb); if (g.x - 174 >= 0) await moveTo(g.x - 174, r.y + r.h - 146); else await moveTo(g.x, r.y - 152);
           tb.classList.add("mhl");
           const L = attList(m).slice(attSaved(m));
           await say(`📎 ${L.slice(0, 2).join(", ")}${L.length > 2 ? ` +${L.length - 2} more` : ""} from ${m.from || "this mail"}. ⬇ Open the mail, download it, then tap 📁 Save to Files.`, 5600);
@@ -890,14 +890,14 @@ const mRoam = (() => {
         const lines = mails.length ? ["✓ All attachments are saved in Files. Nice work!", `📬 ${f.week || 0} mail${f.week === 1 ? "" : "s"} about Dr. Madhupriya this week.`, nc ? `🕑 My next Outlook round is ${nc}.` : ""].filter(Boolean)
           : ["📮 No mails yet – I'll bring them in from Outlook."];
         const t = lines[turn++ % lines.length], f2 = $("mF");
-        if (f2 && turn % 2 === 0) { const r = rel(f2); await moveTo(s.clientWidth - 150, r.y - 78); await say(t, 3600); await home(); }
+        if (f2 && turn % 2 === 0) { const r = rel(f2); await moveTo(s.clientWidth - 190, r.y - 126); await say(t, 3600); await home(); }
         else { await home(); await say(t, 3600); }
       } else await home();
     } finally { busy = false; }
   }
   return {
     start() { if (!timer) timer = setInterval(tick, 2000); },
-    refresh() { if (el && el.isConnected) el.querySelector("svg").innerHTML = art(); }
+    refresh() { if (el && el.isConnected && !el.classList.contains("walk")) { const v = el.querySelector("svg"); v.innerHTML = art(); try { v.pauseAnimations(); } catch (e) {} } }
   };
 })();
 function drawMail(keepSearch) {
@@ -916,7 +916,7 @@ function drawMail(keepSearch) {
     rows += `<tr><td style="white-space:nowrap">${esc(tm)}<br><span class="dir ${esc(m.dir)}">${m.dir === "sent" ? "↗ Sent" : "↙ Received"}</span>${m.src === "auto" ? '<br><span class="auto">AUTO</span>' : ""}</td>
       <td><b>${esc(m.from || "")}</b><div class="who2">to ${esc(m.to || "—")}</div></td><td>${esc(m.subject || "")}${attCell(m)}</td><td class="mst">${esc(m.status || "")}</td>
       <td>${m.evDate ? `<button class="evl" data-mev="${esc(m.evDate)}">${esc(new Date(m.evDate + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" }))}</button>` : ""}</td>
-      <td style="white-space:nowrap">${/^https:\/\//.test(m.link || "") ? `<a class="lk2" href="${esc(m.link)}" target="_blank" rel="noopener">Open ↗</a>` : ""}${role === "admin" ? ` <button class="chip" data-mdel="${esc(m.id)}" title="Remove row">✕</button>` : ""}</td></tr>`;
+      <td style="white-space:nowrap">${/^https:\/\//.test(m.link || "") ? `<a class="lk2" href="${esc(m.link)}" target="_blank" rel="noopener">Open ↗</a>` : ""}${role !== "viewer" && !attList(m).length ? ` <span class="mab"><button class="go" data-msave="${esc(m.id)}" title="Save a file from this mail to Files">📁 Save to Files</button></span>` : ""}${role === "admin" ? ` <button class="chip" data-mdel="${esc(m.id)}" title="Remove row">✕</button>` : ""}</td></tr>`;
   });
   $("mT").innerHTML = rows ? `<table><thead><tr><th>Time</th><th>From → To / CC</th><th>Subject</th><th>Status</th><th>Activity</th><th></th></tr></thead><tbody>${rows}</tbody></table>`
     : `<div class="empty2" style="padding:1rem">${mails.length ? "Nothing matches." : "No mails yet. Use + Add mail, or switch on the mail bot to fill this automatically."}</div>`;
