@@ -82,7 +82,7 @@ css.textContent = `
 #fbMail .mst{font-weight:700}#fbMail .who2{font-size:.78rem;color:var(--mute)}#fbMail .auto{font-size:.68rem;color:var(--teal);font-weight:800}
 #fbMail .lk2{color:var(--brand);font-weight:700;text-decoration:none;white-space:nowrap}#fbMail .evl{all:unset;cursor:pointer;color:var(--brand);font-weight:700;text-decoration:underline;white-space:nowrap}
 #fbMail .mbot{display:flex;gap:.8rem;align-items:flex-start;margin:.7rem 0 .2rem;padding:.7rem .8rem;border-radius:.9rem;background:linear-gradient(135deg,#5b5bd61a,#0b7f9514);border:1px solid #5b5bd640}
-#fbMail{position:relative}#fbMail .mdock{width:300px;height:160px;flex:none;position:relative}#fbMail .mdock .pbox{position:absolute;left:0;top:0;width:128px;height:160px}#fbMail .mdock .pbox svg{width:100%;height:100%}
+#fbMail{position:relative}#fbMail .mdock{width:372px;height:160px;flex:none;position:relative}#fbMail .mdock .pbox2{position:absolute;left:122px;top:22px;width:92px;height:138px}#fbMail .mdock .pbox2 svg{width:100%;height:100%}#fbMail .mdock .pbox{position:absolute;left:0;top:0;width:128px;height:160px}#fbMail .mdock .pbox svg{width:100%;height:100%}
 @media (max-width:640px){#fbMail .mbot{flex-direction:column}}
 #mRoam{position:absolute;left:0;top:0;width:168px;height:150px;z-index:5;transition:left 2s linear,top 2s linear;cursor:pointer}
 #mRoam svg{width:168px;height:150px;overflow:visible;display:block}
@@ -103,7 +103,7 @@ css.textContent = `
 #fbMail .mpc .t{min-width:0;flex:1}#fbMail .mpc small{display:block;color:var(--mute);font-size:.78rem}
 .mab{display:inline-flex;gap:.3rem;flex-wrap:wrap;align-items:center}.mab a,.mab button{font:inherit;font-size:.78rem;font-weight:700;border:1px solid #5b5bd6;color:#5b5bd6;background:transparent;border-radius:1rem;padding:.15rem .55rem;cursor:pointer;text-decoration:none;white-space:nowrap}
 .mab .go{background:#5b5bd6;color:#fff}.mab .sk{border-color:var(--line);color:var(--mute)}
-#fbMail .att{margin-top:.25rem;font-size:.78rem}#fbMail .att .nm{display:inline-block;background:var(--chip);border-radius:.4rem;padding:.05rem .4rem;margin:.1rem .2rem .1rem 0}
+#fbMail .att{margin-top:.25rem;font-size:.78rem}#fbMail .att .al{margin:.15rem 0;display:flex;gap:.35rem;align-items:center;flex-wrap:wrap}#fbMail .att .nm{display:inline-block;background:var(--chip);border-radius:.4rem;padding:.05rem .4rem;margin:.1rem .2rem .1rem 0}
 #fbMail .att .ok{color:#2e9e5b;font-weight:800}#fbMail .att .nn{color:var(--mute);font-weight:700}#fbMail .mnext{font-size:.75rem;color:var(--mute)}
 #mailDlg{position:fixed;inset:0;z-index:96;background:#000a;display:grid;place-items:center;padding:1rem}#mailDlg[hidden]{display:none}
 #mailDlg .pb{background:var(--card);color:var(--ink);border-radius:1rem;padding:1rem 1.1rem;width:min(36rem,100%);max-height:92vh;overflow:auto}
@@ -472,7 +472,7 @@ function drawFiles() {
   $("fF").innerHTML = [["all", "All"], ...Object.entries(KINDS).map(([k, v]) => [k, k === "attend" ? "Attendee lists" : v + "s"])]
     .map(([k, l]) => `<button class="chip" data-ff="${k}" aria-pressed="${k === fFilter}">${esc(l)} · ${n(k)}</button>`).join("");
   const L = files.filter(f => fFilter === "all" || f.kind === fFilter);
-  $("fG").innerHTML = L.length ? L.map(f => `<button class="fc" data-fid="${esc(f.id)}"><div class="th">${f.type === "image" && f.thumb ? `<img src="${esc(f.thumb)}" alt="${esc(f.title)}" loading="lazy">` : `<span class="lk">🔗</span>`}</div>
+  $("fG").innerHTML = L.length ? L.map(f => `<button class="fc" data-fid="${esc(f.id)}"><div class="th">${f.type === "image" && f.thumb ? `<img src="${esc(f.thumb)}" alt="${esc(f.title)}" loading="lazy">` : f.type === "mailatt" ? `<span class="lk">${fIcon(f.title)}</span>` : `<span class="lk">🔗</span>`}</div>
     <div class="cap"><b>${esc(f.title)}</b><div class="m">${f.date ? esc(new Date(f.date + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })) + " · " : ""}${esc(String(f.by || "").split("@")[0])}</div>
     <span class="k ${esc(f.kind)}">${esc(KINDS[f.kind] || f.kind)}</span></div></button>`).join("")
     : `<div class="empty2">Nothing here yet. Use + Attach file to add a flyer, brochure, CME invite or ticket.</div>`;
@@ -515,7 +515,7 @@ function addFile(pre) {
     const title = $("fTitle").value.trim(), kind = $("fKind").value, date = $("fDate").value || "";
     if (!title) return m("Please add a title.");
     const id = "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    const meta = { title, kind, date, by: lc(me.email), at: serverTimestamp(), atIso: new Date().toISOString(), ...(pre.evId ? { evId: pre.evId } : {}), ...(pre.mailId ? { mailId: pre.mailId } : {}) };
+    const meta = { title, kind, date, by: lc(me.email), at: serverTimestamp(), atIso: new Date().toISOString(), ...(pre.evId ? { evId: pre.evId } : {}), ...(pre.mailId ? { mailId: pre.mailId } : {}), ...(pre.attName ? { attName: pre.attName } : {}) };
     $("fSave").disabled = true;
     try {
       if (mode === "link") {
@@ -544,7 +544,7 @@ async function viewFile(id) {
   const d = $("fileDlg");
   d.innerHTML = `<div class="fb big"><div id="fBody" style="min-height:8rem;display:grid;place-items:center">${f.type === "image" ? `<img src="${esc(f.thumb)}" alt="">` : ""}</div>
     <div style="margin-top:.6rem"><b>${esc(f.title)}</b> <span class="hint">${esc(KINDS[f.kind] || f.kind)}${f.date ? " · " + esc(f.date) : ""} · added by ${esc(String(f.by || "").split("@")[0])}</span></div>
-    <div class="acts3">${f.type === "link" ? `<a class="chip add" href="${esc(f.url)}" target="_blank" rel="noopener">Open link</a>` : `<a class="chip" id="fOpen" target="_blank" rel="noopener" hidden>Open full size</a>`}
+    <div class="acts3">${f.type === "link" ? `<a class="chip add" href="${esc(f.url)}" target="_blank" rel="noopener">Open link</a>` : f.type === "mailatt" ? `<a class="chip add" id="fOpen" target="_blank" rel="noopener" hidden>Open</a><a class="chip" id="fDown" hidden>⬇ Download</a>` : `<a class="chip" id="fOpen" target="_blank" rel="noopener" hidden>Open full size</a>`}
     <button class="chip" id="fDel">Delete</button><button class="chip" id="fClose">Close</button></div></div>`;
   d.hidden = false;
   $("fClose").onclick = () => { d.hidden = true; };
@@ -554,6 +554,18 @@ async function viewFile(id) {
     try { await deleteDoc(doc(db, "files", id)); if (f.type === "image") await deleteDoc(doc(db, "blobs", id)).catch(() => {}); log("file-delete", "", { act: f.title + " (" + (KINDS[f.kind] || f.kind) + ")", date: f.date }, null); d.hidden = true; say("Removed."); }
     catch (err) { say("Couldn't delete (" + (err.code || "error") + ")."); }
   };
+  if (f.type === "mailatt") {
+    const body = $("fBody"); body.innerHTML = `<div class="hint">${fIcon(f.title)} Loading ${esc(f.title)} (${kb(f.size || 0)})…</div>`;
+    try {
+      const meta = await getDoc(doc(db, "mailatt", f.attId)); if (!meta.exists()) throw new Error("missing");
+      const n = +meta.data().chunks || 0, parts = [];
+      for (let i = 0; i < n; i++) { const s = await getDoc(doc(db, "mailchunk", f.attId + "_" + i)); if (!s.exists()) throw new Error("part missing"); parts.push(s.data().data); }
+      const bin = atob(parts.join("")), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      const url = URL.createObjectURL(new Blob([u8], { type: f.mime || "application/octet-stream" }));
+      body.innerHTML = /^image\//.test(f.mime || "") ? `<img src="${url}" alt="">` : /pdf/.test(f.mime || "") ? `<iframe src="${url}" style="width:100%;height:60vh;border:0;border-radius:.5rem" title="${esc(f.title)}"></iframe>` : `<div style="font-size:3rem">${fIcon(f.title)}</div><div class="hint">Tap ⬇ Download to open it in ${/\.xlsx?$/i.test(f.title) ? "Excel" : /\.pptx?$/i.test(f.title) ? "PowerPoint" : /\.docx?$/i.test(f.title) ? "Word" : "its app"}.</div>`;
+      const o = $("fOpen"), dn = $("fDown"); if (o) { o.href = url; o.hidden = false; } if (dn) { dn.href = url; dn.download = f.title; dn.hidden = false; }
+    } catch (err) { body.innerHTML = `<div class="hint">Couldn't load this file (${esc(err.code || err.message || "error")}).</div>`; }
+  }
   if (f.type === "image") {
     try {
       const snap = await getDoc(doc(db, "blobs", id));
@@ -777,6 +789,7 @@ function mailUI() {
     const del = e.target.closest("[data-mdel]"); if (del) mailDel(del);
   });
   sec.addEventListener("input", e => { if (e.target.id === "mQ") { mQ = e.target.value.trim().toLowerCase(); drawMail(true); } });
+  unsubs.push(onSnapshot(collection(db, "mailatt"), snap => { matt = snap.docs.map(d => ({ id: d.id, ...d.data() })); drawMail(true); }, () => {}));
   unsubs.push(onSnapshot(collection(db, "bulletin"), snap => {
     mails = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
     const m = {}; mails.forEach(x => { if (x.evDate) m[x.evDate] = (m[x.evDate] || 0) + 1; }); window.__mailByDate = m;
@@ -784,15 +797,31 @@ function mailUI() {
   }, err => { $("mT").innerHTML = `<div class="empty2" style="padding:1rem">Couldn't load the bulletin (${esc(err.code || "error")}). If this says permission-denied, the Firestore rules need the bulletin section.</div>`; }));
 }
 const attList = m => String(m.att || "").split("|").map(x => x.trim()).filter(Boolean);
-const attSaved = m => files.filter(f => f.mailId === m.id).length;
+let matt = []; /* attachment copies the mail bot fetched from Outlook: {id, mailId, name, mime, size, chunks, big} */
+const attMeta = (m, name) => matt.find(a => a.mailId === m.id && a.name === name);
+const attIn = (m, name) => files.some(f => f.mailId === m.id && f.attName === name);
+const attSaved = m => { const L = attList(m), named = L.filter(n => attIn(m, n)).length, old = files.filter(f => f.mailId === m.id && !f.attName).length; return Math.min(L.length, named + old); };
+const kb = n => n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
+const fIcon = n => /\.pdf$/i.test(n) ? "📕" : /\.(xlsx?|csv)$/i.test(n) ? "📊" : /\.(pptx?)$/i.test(n) ? "📽" : /\.(docx?)$/i.test(n) ? "📘" : /\.(png|jpe?g|gif|webp|heic)$/i.test(n) ? "🖼" : "📄";
 const attPending = () => mails.filter(m => attList(m).length && !m.skip && attSaved(m) < attList(m).length);
 window.__mailPend = () => attPending().map(m => ({ id: m.id, subject: m.subject || "", from: m.from || "", date: String(m.at || "").slice(0, 10), link: /^https:\/\//.test(m.link || "") ? m.link : "", att: attList(m), saved: attSaved(m) }));
 function attCell(m) {
   const L = attList(m); if (!L.length) return "";
-  const n = attSaved(m), done = n >= L.length, lk = /^https:\/\//.test(m.link || "") ? m.link : "";
-  const state = done ? `<span class="ok">✓ Saved in Files</span>` : m.skip ? `<span class="nn">Not needed · ${esc(String(m.skipBy || "").split("@")[0])}</span>${role !== "viewer" ? ` <span class="mab"><button class="sk" data-munskip="${esc(m.id)}">Undo</button></span>` : ""}`
-    : `${n ? `<span class="nn">${n} of ${L.length} saved</span> ` : ""}${role !== "viewer" ? `<span class="mab">${lk ? `<a href="${esc(lk)}" target="_blank" rel="noopener">⬇ Open mail</a>` : ""}<button class="go" data-msave="${esc(m.id)}">📁 Save to Files</button><button class="sk" data-mskip="${esc(m.id)}">Not needed</button></span>` : ""}`;
-  return `<div class="att">📎 ${L.map(a => `<span class="nm">${esc(a)}</span>`).join("")}<br>${state}</div>`;
+  const lk = /^https:\/\//.test(m.link || "") ? m.link : "", ed = role !== "viewer";
+  const line = a => {
+    const meta = attMeta(m, a);
+    let act;
+    if (attIn(m, a)) act = `<span class="ok">✓ In Files</span>`;
+    else if (m.skip) act = `<span class="nn">Not needed</span>`;
+    else if (meta && !meta.big) act = ed ? `<span class="mab"><button class="go" data-matt="${esc(meta.id)}">📁 Save to Files</button></span> <span class="nn">${kb(+meta.size || 0)}</span>` : "";
+    else if (meta && meta.big) act = `<span class="nn">Too big to copy (${kb(+meta.size || 0)})</span>${ed ? ` <span class="mab">${lk ? `<a href="${esc(lk)}" target="_blank" rel="noopener">⬇ Open mail</a>` : ""}<button class="sk" data-msave="${esc(m.id)}" data-mname="${esc(a)}">Upload myself</button></span>` : ""}`;
+    else act = `<span class="nn">⏳ Mail bot copies it at its next round</span>${ed ? ` <span class="mab"><button class="sk" data-msave="${esc(m.id)}" data-mname="${esc(a)}">Upload myself</button></span>` : ""}`;
+    return `<div class="al"><span class="nm">${fIcon(a)} ${esc(a)}</span> ${act}</div>`;
+  };
+  const all = attSaved(m) >= L.length;
+  const foot = all ? "" : m.skip ? `<div class="al"><span class="nn">Marked not needed · ${esc(String(m.skipBy || "").split("@")[0])}</span>${ed ? ` <span class="mab"><button class="sk" data-munskip="${esc(m.id)}">Undo</button></span>` : ""}</div>`
+    : ed ? `<div class="al"><span class="mab"><button class="sk" data-mskip="${esc(m.id)}">Not needed</button></span></div>` : "";
+  return `<div class="att">${L.map(line).join("")}${foot}</div>`;
 }
 function nextCheck() {
   const ist = new Date(Date.now() + 5.5 * 36e5); /* clock in India time */
@@ -807,12 +836,12 @@ function drawMailBot() {
   const box = $("mBot"); if (!box) return;
   const P = attPending(), wk = new Date(Date.now() - 7 * 864e5).toISOString(), recent = mails.filter(m => (m.at || "") >= wk), lastM = mails[0];
   window.__mailFacts = { pend: P.length, week: recent.length, total: mails.length, last: lastM ? { from: lastM.from || "", status: lastM.status || lastM.subject || "", date: String(lastM.at || "").slice(0, 10) } : null };
-  const svg = `<div class="mdock" id="mDock"><div class="pbox" title="Mail box">${window.mailBox ? window.mailBox(P.length) : ""}</div></div>`;
+  const svg = `<div class="mdock" id="mDock"><div class="pbox" title="Mail box">${window.mailBox ? window.mailBox(P.length) : ""}</div><div class="pbox2" title="Post box">${window.redPostBox ? window.redPostBox(P.length) : ""}</div></div>`;
   let body;
   if (P.length) {
     body = `<p>I found <b>${P.length} mail${P.length > 1 ? "s" : ""} with attachments</b> that ${P.length > 1 ? "are" : "is"} not in <b>Files</b> yet. Please save ${P.length > 1 ? "them" : "it"} so all three of you have ${P.length > 1 ? "them" : "it"} in one place:</p>
-      <ol class="msteps"><li><b>⬇ Open mail</b> – it opens in Outlook. Download the attachment.</li><li><b>📁 Save to Files</b> – upload a photo/scan directly, or put a PDF / Word / Excel file in OneDrive and paste its link.</li><li>The row turns <b style="color:#2e9e5b">✓ Saved</b> here by itself. Use <b>Not needed</b> for logos, signatures or duplicates.</li></ol>
-      ${P.slice(0, 4).map(m => { const L = attList(m), lk = /^https:\/\//.test(m.link || "") ? m.link : ""; return `<div class="mpc"><div class="t"><b>${esc(m.subject || "(no subject)")}</b><small>${esc(m.from || "")} · ${esc(String(m.at || "").slice(0, 10))} · 📎 ${esc(L.join(", "))}${attSaved(m) ? ` · ${attSaved(m)} of ${L.length} saved` : ""}</small></div>${role !== "viewer" ? `<span class="mab">${lk ? `<a href="${esc(lk)}" target="_blank" rel="noopener">⬇ Open mail</a>` : ""}<button class="go" data-msave="${esc(m.id)}">📁 Save to Files</button><button class="sk" data-mskip="${esc(m.id)}">Not needed</button></span>` : ""}</div>`; }).join("")}
+      <ol class="msteps"><li>I bring a copy of each attachment from Outlook into the app at every mail round.</li><li>Tap <b>📁 Save to Files</b> – the file goes straight into <b>Files &amp; tickets</b>, no downloading needed.</li><li>The row turns <b style="color:#2e9e5b">✓ In Files</b>. Use <b>Not needed</b> for logos, signatures or duplicates.</li></ol>
+      ${P.slice(0, 4).map(m => { const L = attList(m), lk = /^https:\/\//.test(m.link || "") ? m.link : ""; return `<div class="mpc"><div class="t"><b>${esc(m.subject || "(no subject)")}</b><small>${esc(m.from || "")} · ${esc(String(m.at || "").slice(0, 10))} · 📎 ${esc(L.join(", "))}${attSaved(m) ? ` · ${attSaved(m)} of ${L.length} saved` : ""}</small></div>${role !== "viewer" ? `<span class="mab">${lk ? `<a href="${esc(lk)}" target="_blank" rel="noopener">⬇ Open mail</a>` : ""}<button class="go" data-mattall="${esc(m.id)}">📁 Save to Files</button><button class="sk" data-mskip="${esc(m.id)}">Not needed</button></span>` : ""}</div>`; }).join("")}
       ${P.length > 4 ? `<div class="mnext">…and ${P.length - 4} more – look for 📎 in the table below.</div>` : ""}`;
   } else if (mails.length) {
     body = `<p>✓ All mail attachments are saved in Files. <b>${recent.length}</b> mail${recent.length === 1 ? "" : "s"} in the last 7 days${lastM ? `; latest from <b>${esc(lastM.from || "—")}</b>: ${esc(lastM.status || lastM.subject || "")}` : ""}.</p>`;
@@ -850,7 +879,7 @@ const mRoam = (() => {
     const cy = parseFloat(el.style.top) || 0;
     await leg(x, cy); await leg(x, y); el.classList.remove("walk"); try { el.querySelector("svg").pauseAnimations(); } catch (e) {}
   }
-  function homeXY() { const d = $("mDock"); if (!d) return null; const p = rel(d); return { x: p.x + 128, y: p.y + 10 }; }
+  function homeXY() { const d = $("mDock"); if (!d) return null; const p = rel(d); return { x: p.x + 206, y: p.y + 10 }; }
   async function home(now) { const p = homeXY(); if (!p) return; if (now) place(p.x, p.y, false); else await moveTo(p.x, p.y); }
   async function say(t, ms) { el.classList.remove("goL"); const b = el.querySelector(".bub"); b.textContent = t; b.classList.add("on"); el.classList.add("talk"); await wait(ms || 4200); b.classList.remove("on"); el.classList.remove("talk"); }
   function ensure() {
@@ -874,14 +903,15 @@ const mRoam = (() => {
       if (P.length) {
         idle = 0;
         const m = P[turn++ % P.length];
-        const btns = [...s.querySelectorAll(`[data-msave="${CSS.escape(m.id)}"]`)].filter(inView);
+        const ids = matt.filter(a => a.mailId === m.id).map(a => a.id);
+        const btns = [...s.querySelectorAll([`[data-mattall="${CSS.escape(m.id)}"]`, `[data-msave="${CSS.escape(m.id)}"]`, ...ids.map(x => `[data-matt="${CSS.escape(x)}"]`)].join(","))].filter(inView);
         const onScreen = b => { const q = b.getBoundingClientRect(); return q.top >= 90 && q.bottom <= innerHeight - 10; };
         const tb = btns.find(b => b.closest("#mT") && onScreen(b)) || btns.find(b => b.closest("#mBot") && onScreen(b)) || btns.find(onScreen) || btns.find(b => b.closest("#mBot"));
         if (tb) {
           const r = rel(tb), g = rel(tb.closest(".mab") || tb); if (g.x - 174 >= 0) await moveTo(g.x - 174, r.y + r.h - 146); else await moveTo(g.x, r.y - 152);
           tb.classList.add("mhl");
           const L = attList(m).slice(attSaved(m));
-          await say(`📎 ${L.slice(0, 2).join(", ")}${L.length > 2 ? ` +${L.length - 2} more` : ""} from ${m.from || "this mail"}. ⬇ Open the mail, download it, then tap 📁 Save to Files.`, 5600);
+          await say(`📎 ${L.slice(0, 2).join(", ")}${L.length > 2 ? ` +${L.length - 2} more` : ""} from ${m.from || "this mail"} – I've brought it here. Tap 📁 Save to Files!`, 5600);
           tb.classList.remove("mhl");
         }
         if (turn % P.length === 0) { await home(); await say(P.length > 1 ? `That's ${P.length} mails with files waiting. I'll keep reminding you!` : "One mail with files waiting. I'll keep reminding you!", 3200); }
@@ -916,7 +946,7 @@ function drawMail(keepSearch) {
     rows += `<tr><td style="white-space:nowrap">${esc(tm)}<br><span class="dir ${esc(m.dir)}">${m.dir === "sent" ? "↗ Sent" : "↙ Received"}</span>${m.src === "auto" ? '<br><span class="auto">AUTO</span>' : ""}</td>
       <td><b>${esc(m.from || "")}</b><div class="who2">to ${esc(m.to || "—")}</div></td><td>${esc(m.subject || "")}${attCell(m)}</td><td class="mst">${esc(m.status || "")}</td>
       <td>${m.evDate ? `<button class="evl" data-mev="${esc(m.evDate)}">${esc(new Date(m.evDate + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" }))}</button>` : ""}</td>
-      <td style="white-space:nowrap">${/^https:\/\//.test(m.link || "") ? `<a class="lk2" href="${esc(m.link)}" target="_blank" rel="noopener">Open ↗</a>` : ""}${role !== "viewer" && !attList(m).length ? ` <span class="mab"><button class="go" data-msave="${esc(m.id)}" title="Save a file from this mail to Files">📁 Save to Files</button></span>` : ""}${role === "admin" ? ` <button class="chip" data-mdel="${esc(m.id)}" title="Remove row">✕</button>` : ""}</td></tr>`;
+      <td style="white-space:nowrap">${/^https:\/\//.test(m.link || "") ? `<a class="lk2" href="${esc(m.link)}" target="_blank" rel="noopener">Open ↗</a>` : ""}${role === "admin" ? ` <button class="chip" data-mdel="${esc(m.id)}" title="Remove row">✕</button>` : ""}</td></tr>`;
   });
   $("mT").innerHTML = rows ? `<table><thead><tr><th>Time</th><th>From → To / CC</th><th>Subject</th><th>Status</th><th>Activity</th><th></th></tr></thead><tbody>${rows}</tbody></table>`
     : `<div class="empty2" style="padding:1rem">${mails.length ? "Nothing matches." : "No mails yet. Use + Add mail, or switch on the mail bot to fill this automatically."}</div>`;
@@ -929,9 +959,28 @@ async function mailDel(b) {
 document.addEventListener("click", async e => {
   const op = e.target.closest("[data-mopen]");
   if (op) { e.stopPropagation(); if (/^https:\/\//.test(op.dataset.mopen)) window.open(op.dataset.mopen, "_blank", "noopener"); return; }
+  const one = e.target.closest("[data-matt]"), allB = e.target.closest("[data-mattall]");
+  if ((one || allB) && me) {
+    e.stopPropagation();
+    let list;
+    if (one) list = matt.filter(a => a.id === one.dataset.matt);
+    else { const m = mails.find(x => x.id === allB.dataset.mattall); list = m ? attList(m).filter(n => !attIn(m, n)).map(n => attMeta(m, n)).filter(a => a && !a.big && !files.some(f => f.attId === a.id)) : []; if (!list.length && m) { const L = attList(m), a = L.find(n => !attIn(m, n)) || L[0] || ""; addFile({ kind: "mail", mailId: m.id, att: a, attName: a, title: (a.replace(/\.[^.]+$/, "") || m.subject || "Mail attachment").slice(0, 80), date: m.evDate || String(m.at || "").slice(0, 10) }); return; } }
+    const b = one || allB; b.disabled = true;
+    try {
+      for (const a of list) {
+        if (files.some(f => f.attId === a.id)) continue;
+        const m = mails.find(x => x.id === a.mailId) || {}, id = "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        await setDoc(doc(db, "files", id), { title: String(a.name).slice(0, 120), kind: "mail", type: "mailatt", attId: a.id, attName: a.name, mailId: a.mailId, mime: a.mime || "", size: +a.size || 0,
+          date: m.evDate || String(m.at || "").slice(0, 10), by: lc(me.email), at: serverTimestamp(), atIso: new Date().toISOString() });
+        log("file-add", "", null, { act: a.name + " (from mail)", date: m.evDate || "" });
+      }
+      say(list.length > 1 ? `${list.length} files saved to Files.` : "Saved to Files.");
+    } catch (err) { b.disabled = false; say("Couldn't save (" + (err.code || "error") + ")."); }
+    return;
+  }
   const sv = e.target.closest("[data-msave]");
-  if (sv) { e.stopPropagation(); const m = mails.find(x => x.id === sv.dataset.msave); if (!m) return; const L = attList(m), n = attSaved(m), a = L[n] || L[0] || "";
-    addFile({ kind: "mail", mailId: m.id, att: a, title: (a.replace(/\.[^.]+$/, "") || m.subject || "Mail attachment").slice(0, 80), date: m.evDate || String(m.at || "").slice(0, 10) }); return; }
+  if (sv) { e.stopPropagation(); const m = mails.find(x => x.id === sv.dataset.msave); if (!m) return; const L = attList(m), a = sv.dataset.mname || L.find(n => !attIn(m, n)) || L[0] || "";
+    addFile({ kind: "mail", mailId: m.id, att: a, attName: a, title: (a.replace(/\.[^.]+$/, "") || m.subject || "Mail attachment").slice(0, 80), date: m.evDate || String(m.at || "").slice(0, 10) }); return; }
   const sk = e.target.closest("[data-mskip],[data-munskip]");
   if (sk && me) { e.stopPropagation(); const id = sk.dataset.mskip || sk.dataset.munskip, on = !!sk.dataset.mskip;
     try { await updateDoc(doc(db, "bulletin", id), { skip: on, skipBy: on ? lc(me.email) : "" }); say(on ? "Marked as not needed." : "Back on the list."); }
