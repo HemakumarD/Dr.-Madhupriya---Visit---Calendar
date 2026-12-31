@@ -7,7 +7,8 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   initializeFirestore, persistentLocalCache, collection, doc, onSnapshot, setDoc, deleteDoc,
-  addDoc, serverTimestamp, query, orderBy, limit, writeBatch, getDoc, updateDoc
+  addDoc, serverTimestamp, query, orderBy, limit, writeBatch, getDoc, updateDoc,
+  persistentMultipleTabManager, terminate, clearIndexedDbPersistence
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const $ = id => document.getElementById(id);
@@ -48,6 +49,7 @@ css.textContent = `
 .logs .act{display:inline-block;padding:.05rem .5rem;border-radius:1rem;font-size:.74rem;font-weight:700;color:#fff;background:var(--gray)}
 .logs .act.open{background:var(--blue)}.logs .act.add{background:var(--teal)}.logs .act.edit{background:var(--gold);color:#1d1b2b}
 .logs .act.delete{background:var(--red)}.logs .act.done,.logs .act.undone{background:#2e9e5b}.logs .act.joint{background:var(--pur)}.logs .act.postpone{background:#e8710a}.logs .act.prepone{background:#0b6fa8}
+.logs .act.bot-mail,.logs .act.bot-file{background:#5b5bd6}.logs .act.mail-skip,.logs .act.mail-unskip,.logs .act.mail-add,.logs .act.mail-delete{background:var(--teal)}
 .logs .act.import,.logs .act.restore,.logs .act.file-add,.logs .act.file-delete,.logs .act.pt-add,.logs .act.pt-update,.logs .act.pt-delete{background:var(--mag)}
 #fbPts .pth{display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap;align-items:center}
 #fbPts .pst{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.55rem;margin:.6rem 0}
@@ -73,6 +75,10 @@ css.textContent = `
 #ptDlg .pv{font-size:.8rem;background:color-mix(in srgb,var(--mag) 10%,var(--card));border-radius:.6rem;padding:.4rem .6rem;margin:.3rem 0}
 #ptDlg .ipr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:.4rem;align-items:end;margin-bottom:.35rem}#ptDlg .ipr button{border:0;background:none;color:var(--red);font-size:1.1rem;cursor:pointer}
 #ptDlg .ck{display:flex;gap:.4rem;align-items:center;font-weight:700;font-size:.85rem}
+#onB{position:relative}#onBtn{font:inherit;font-size:.78rem;font-weight:800;border-radius:2rem;padding:.25rem .7rem;border:1px solid var(--line);background:var(--chip);color:inherit;cursor:pointer;white-space:nowrap}#onBtn.some{background:#e7f6ec;color:#2e7d32;border-color:#b7e0c2}
+.onl{position:absolute;right:0;top:calc(100% + .4rem);z-index:60;min-width:17rem;background:#fff;color:#1d2b44;border:1px solid var(--line);border-radius:.8rem;box-shadow:0 10px 30px #0b1a2b30;padding:.6rem .7rem}.onl[hidden]{display:none}.onh{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin-bottom:.35rem}
+.onr{display:grid;grid-template-columns:auto 1fr;gap:.1rem .5rem;align-items:center;padding:.35rem 0;border-top:1px solid var(--line)}.onr:first-of-type{border-top:0}.onr .dot{width:.6rem;height:.6rem;border-radius:50%;grid-row:span 2}.dot.g{background:#2e9e5b;box-shadow:0 0 0 3px #2e9e5b33}.dot.y{background:#e0a800}.dot.x{background:#b7bcc6}.ods{display:flex;flex-wrap:wrap;gap:.25rem;grid-column:2}.ond{font-size:.75rem;background:var(--chip);border-radius:1rem;padding:.05rem .5rem}.ond.off{background:none;color:var(--mute);padding:0}
+#syncB{font:inherit;font-size:.78rem;font-weight:800;border-radius:2rem;padding:.25rem .7rem;border:1px solid transparent;cursor:pointer;white-space:nowrap}#syncB.ok{background:#e7f6ec;color:#2e7d32;border-color:#b7e0c2;cursor:default}#syncB.wait{background:#fff6dd;color:#9a6b00;border-color:#f0d98a}#syncB.bad{background:#fde8e8;color:#c0392b;border-color:#f3b4b4;animation:mhl 1.2s ease-in-out 3}
 #fbMail .mh{display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap;align-items:center}
 #fbMail .mf{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin:.6rem 0}#fbMail .mf input{font:inherit;padding:.35rem .6rem;border:1px solid var(--line);border-radius:2rem;background:var(--chip);color:inherit;min-width:12rem}
 #fbMail .mw{overflow:auto;border:1px solid var(--line);border-radius:.7rem;max-height:72vh}
@@ -263,12 +269,70 @@ if (!cfg || !cfg.apiKey) {
 } else {
   const app = initializeApp(cfg);
   auth = getAuth(app);
-  db = initializeFirestore(app, { localCache: persistentLocalCache() });
+  /* multi-tab cache: the installed app and a browser tab can both be open and both stay live */
+  db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }), experimentalAutoDetectLongPolling: true });
   onAuthStateChanged(auth, user => {
     if (!user) { stop(); return showSignIn(); }
     if (!roleOf(user.email)) { stop(); return showNoAccess(user); }
     start(user);
   });
+}
+
+/* ---------- live-sync badge: shows when the app is only showing its saved copy, with a one-tap fix ---------- */
+let syncT0 = 0, syncLive = false, syncTimer = null;
+function setSync(fromCache) {
+  const b = $("syncB"); syncLive = !fromCache; if (!b) return;
+  clearTimeout(syncTimer);
+  if (syncLive) { b.className = "syncb ok"; b.textContent = "● Live"; b.title = "Connected – changes sync instantly"; b.dataset.sure = ""; localStorage.setItem("acc-last-sync", new Date().toISOString()); return; }
+  const lastOk = localStorage.getItem("acc-last-sync"), when = lastOk ? new Date(lastOk).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+  b.className = "syncb wait"; b.textContent = "⏳ Connecting…";
+  syncTimer = setTimeout(() => { if (!syncLive) { b.className = "syncb bad"; b.textContent = "⚠ Not syncing – tap to fix"; b.title = "Showing the copy saved on this device" + (when ? " (last live " + when + ")" : "") + ". Tap to reconnect."; } }, 12000);
+}
+async function fixSync() {
+  const b = $("syncB"); if (!b || syncLive) return;
+  if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Tap again: clear saved copy & reload"; return; }
+  b.textContent = "Reconnecting…";
+  try { await terminate(db); await clearIndexedDbPersistence(db); } catch (e) {}
+  try { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } catch (e) {}
+  location.reload();
+}
+addEventListener("online", () => { if (!syncLive && $("syncB")) $("syncB").textContent = "⏳ Connecting…"; });
+
+/* ---------- who is online: each device sends a small "I'm here" every minute while the app is open ---------- */
+let presence = [], presTimer = null, presDrawT = null;
+const devKind = () => {
+  const app = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true, mob = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  return mob ? (app ? "mobile-app" : "mobile-web") : (app ? "desktop-app" : "web");
+};
+const DEV = { "mobile-app": ["📱", "Mobile app"], "mobile-web": ["📱", "Mobile browser"], "desktop-app": ["💻", "Desktop app"], "web": ["🌐", "Web browser"] };
+function presenceStart(user) {
+  let did = localStorage.getItem("acc-dev-id"); if (!did) { did = Math.random().toString(36).slice(2, 10); localStorage.setItem("acc-dev-id", did); }
+  const ref = doc(db, "presence", user.uid + "_" + did);
+  const beat = state => setDoc(ref, { email: lc(user.email), device: devKind(), state, t: serverTimestamp() }).catch(() => {});
+  beat(document.hidden ? "away" : "active");
+  clearInterval(presTimer); presTimer = setInterval(() => { if (me) beat(document.hidden ? "away" : "active"); }, 60000);
+  document.addEventListener("visibilitychange", () => { if (me) beat(document.hidden ? "away" : "active"); });
+  addEventListener("pagehide", () => { if (me) beat("left"); });
+  unsubs.push(() => { clearInterval(presTimer); beat("left"); });
+  unsubs.push(onSnapshot(collection(db, "presence"), snap => { presence = snap.docs.map(d => ({ id: d.id, ...d.data() })); drawOnline(); }, () => { const n = $("onN"); if (n) n.textContent = "?"; }));
+  clearInterval(presDrawT); presDrawT = setInterval(drawOnline, 30000);
+}
+function drawOnline() {
+  const n = $("onN"), L = $("onL"); if (!n) return;
+  const now = Date.now(), ms = p => p.t?.toMillis ? p.t.toMillis() : (p.t?.toDate ? p.t.toDate().getTime() : now);
+  const live = presence.filter(p => p.state !== "left" && now - ms(p) < 150000);
+  const people = [...new Set(live.map(p => p.email))];
+  n.textContent = people.length + " online";
+  $("onBtn").classList.toggle("some", people.length > 1);
+  if (!L || L.hidden) return;
+  const ago = t => { const m = Math.round((now - t) / 60000); return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short" }); };
+  const all = Object.keys(CHAT_NAMES);
+  L.innerHTML = `<div class="onh">Who's here now</div>` + all.map(em => {
+    const [nm, col] = CHAT_NAMES[em], mine = presence.filter(p => p.email === em).sort((a, b) => ms(b) - ms(a)), on = mine.filter(p => live.includes(p));
+    const lastSeen = mine.length ? ms(mine[0]) : 0;
+    const devs = on.length ? on.map(p => `<span class="ond">${DEV[p.device]?.[0] || "🌐"} ${DEV[p.device]?.[1] || "Web"}${p.state === "away" ? " · idle" : ""}</span>`).join("") : `<span class="ond off">${lastSeen ? "Last seen " + ago(lastSeen) : "Not seen yet"}</span>`;
+    return `<div class="onr"><span class="dot ${on.length ? (on.some(p => p.state === "active") ? "g" : "y") : "x"}"></span><b style="color:${col}">${esc(nm)}${em === lc(me.email) ? " (you)" : ""}</b><div class="ods">${devs}</div></div>`;
+  }).join("");
 }
 
 /* ---------- shared plan sync ---------- */
@@ -321,6 +385,10 @@ function start(user) {
     const w = document.createElement("span"); w.className = "who";
     w.innerHTML = `<b>${esc(user.email.split("@")[0])}</b>${esc(ROLE_NAME[role])}`;
     tools.prepend(w);
+    const sb = document.createElement("button"); sb.id = "syncB"; sb.className = "syncb wait"; sb.type = "button"; sb.textContent = "⏳ Connecting…"; sb.title = "Live sync status"; sb.onclick = fixSync; w.after(sb);
+    const ob = document.createElement("div"); ob.id = "onB"; ob.className = "onb"; ob.innerHTML = `<button type="button" id="onBtn" title="Who is using the app right now">👥 <span id="onN">…</span></button><div id="onL" class="onl" hidden></div>`; sb.after(ob);
+    $("onBtn").onclick = () => { $("onL").hidden = !$("onL").hidden; drawOnline(); };
+    document.addEventListener("click", e => { if (!e.target.closest("#onB") && $("onL")) $("onL").hidden = true; });
     const menu = document.querySelector(".more .menu");
     if (menu) { const cp = document.createElement("button"); cp.className = "chip"; cp.id = "chPwB"; cp.textContent = "Change my password"; cp.onclick = showChangePw; menu.appendChild(cp);
       const b = document.createElement("button"); b.className = "chip"; b.id = "signOutB"; b.textContent = "Sign out"; b.onclick = () => signOut(auth); menu.appendChild(b); }
@@ -332,7 +400,9 @@ function start(user) {
   const key = "acc-open-" + user.uid;
   if (!sessionStorage.getItem(key)) { sessionStorage.setItem(key, "1"); log("open", "", null, null); }
 
-  unsubs.push(onSnapshot(collection(db, "events"), snap => {
+  syncT0 = Date.now();
+  unsubs.push(onSnapshot(collection(db, "events"), { includeMetadataChanges: true }, snap => {
+    setSync(snap.metadata.fromCache);
     const arr = snap.docs.map(d => { const x = d.data(); return { ...x, id: x.id ?? (Number(d.id) || d.id) }; })
       .sort((a, b) => String(a.date).localeCompare(String(b.date)));
     last = new Map(arr.map(e => [String(e.id), canon(clean(e))]));
@@ -341,6 +411,7 @@ function start(user) {
     importBar(arr.length === 0 && !snap.metadata.fromCache && role === "admin");
   }, err => say("Couldn't load the plan: " + (err.code || err.message))));
 
+  presenceStart(user);
   if (role === "admin") logsUI();
   filesUI();
   ptsUI();
@@ -410,7 +481,7 @@ function logsUI() {
   });
   $("logCsv").onclick = () => {
     const q = x => `"${String(x ?? "").replace(/"/g, '""')}"`;
-    const rows = ["When,Who,Action,Item,Item date,Changes", ...logRows.map(l => [when(l), l.email, l.action, l.title, l.date, l.changes].map(q).join(","))];
+    const rows = ["When,Who,Action,Item,Item date,Changes", ...allLogs().map(l => [when(l), l.email, WHAT[l.action] || l.action, l.title, l.date, l.changes].map(q).join(","))];
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + rows.join("\r\n")], { type: "text/csv" }));
     a.download = "ACC-visits-log.csv"; document.body.appendChild(a); a.click(); a.remove();
   };
@@ -419,9 +490,19 @@ function logsUI() {
   }, err => { $("logB").innerHTML = `<tr><td colspan="5">Couldn't load the log (${esc(err.code || "error")}).</td></tr>`; }));
 }
 const when = l => l.t?.toDate ? l.t.toDate().toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "just now";
-const WHAT = { open: "Opened app", add: "Added", edit: "Edited", delete: "Deleted", done: "Marked done", undone: "Un-marked done", joint: "Joint change", postpone: "Postponed", prepone: "Preponed", import: "Loaded plan", restore: "Restored", "file-add": "Attached file", "file-delete": "Removed file", "pt-add": "Added patient", "pt-update": "Updated patient", "pt-delete": "Removed patient", "mail-add": "Added mail row", "mail-delete": "Removed mail row" };
+const WHAT = { open: "Opened app", add: "Added", edit: "Edited", delete: "Deleted", done: "Marked done", undone: "Un-marked done", joint: "Joint change", postpone: "Postponed", prepone: "Preponed", import: "Loaded plan", restore: "Restored", "file-add": "Attached file", "file-delete": "Removed file", "pt-add": "Added patient", "pt-update": "Updated patient", "pt-delete": "Removed patient", "mail-add": "Added mail row", "mail-delete": "Removed mail row", "mail-skip": "Marked not needed", "mail-unskip": "Undid not needed", "bot-mail": "Mail bot: new mail", "bot-file": "Mail bot: copied file" };
+/* the scheduled mail bot cannot write to the log (it has no sign-in), so its work is shown here from the bulletin itself */
+function allLogs() {
+  const T = iso => { const d = new Date(iso); return isNaN(d) ? null : { toDate: () => d, ms: d.getTime() }; };
+  const bot = [
+    ...(typeof mails !== "undefined" ? mails : []).filter(m => m.src === "auto").map(m => ({ _id: "b_" + m.id, t: T(m.at), email: "mail-bot", action: "bot-mail", title: m.subject || "", date: m.evDate || "", changes: [m.from && "From " + m.from, m.status].filter(Boolean).join(" · ") })),
+    ...(typeof matt !== "undefined" ? matt : []).map(a => ({ _id: "c_" + a.id, t: T(a.at), email: "mail-bot", action: "bot-file", title: a.name || "", date: "", changes: a.big ? "Too big to copy – open the mail" : "Ready for 📁 Save to Files" }))
+  ].filter(l => l.t);
+  const ms = l => l.t?.ms ?? (l.t?.toMillis ? l.t.toMillis() : (l.t?.toDate ? l.t.toDate().getTime() : Date.now()));
+  return [...logRows, ...bot].sort((a, b) => ms(b) - ms(a));
+}
 function drawLogs() {
-  const L = logRows.filter(l => logFilter === "all" || (logFilter === "open" ? l.action === "open" : l.action !== "open"));
+  const L = allLogs().filter(l => logFilter === "all" || (logFilter === "open" ? l.action === "open" : l.action !== "open"));
   const tc = $("tc-logs"); if (tc) tc.textContent = logRows.filter(l => l.action !== "open").length;
   $("logB").innerHTML = L.length ? L.map(l => `<tr><td style="white-space:nowrap">${esc(when(l))}</td><td>${esc(String(l.email || "").split("@")[0])}</td>
     <td><span class="act ${esc(l.action)}">${esc(WHAT[l.action] || l.action)}</span></td>
@@ -789,11 +870,11 @@ function mailUI() {
     const del = e.target.closest("[data-mdel]"); if (del) mailDel(del);
   });
   sec.addEventListener("input", e => { if (e.target.id === "mQ") { mQ = e.target.value.trim().toLowerCase(); drawMail(true); } });
-  unsubs.push(onSnapshot(collection(db, "mailatt"), snap => { matt = snap.docs.map(d => ({ id: d.id, ...d.data() })); drawMail(true); }, () => {}));
+  unsubs.push(onSnapshot(collection(db, "mailatt"), snap => { matt = snap.docs.map(d => ({ id: d.id, ...d.data() })); drawMail(true); if ($("logB")) drawLogs(); }, () => {}));
   unsubs.push(onSnapshot(collection(db, "bulletin"), snap => {
     mails = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
     const m = {}; mails.forEach(x => { if (x.evDate) m[x.evDate] = (m[x.evDate] || 0) + 1; }); window.__mailByDate = m;
-    drawMail(); window.__all && window.__all();
+    drawMail(); if ($("logB")) drawLogs(); window.__all && window.__all();
   }, err => { $("mT").innerHTML = `<div class="empty2" style="padding:1rem">Couldn't load the bulletin (${esc(err.code || "error")}). If this says permission-denied, the Firestore rules need the bulletin section.</div>`; }));
 }
 const attList = m => String(m.att || "").split("|").map(x => x.trim()).filter(Boolean);
@@ -983,7 +1064,7 @@ document.addEventListener("click", async e => {
     addFile({ kind: "mail", mailId: m.id, att: a, attName: a, title: (a.replace(/\.[^.]+$/, "") || m.subject || "Mail attachment").slice(0, 80), date: m.evDate || String(m.at || "").slice(0, 10) }); return; }
   const sk = e.target.closest("[data-mskip],[data-munskip]");
   if (sk && me) { e.stopPropagation(); const id = sk.dataset.mskip || sk.dataset.munskip, on = !!sk.dataset.mskip;
-    try { await updateDoc(doc(db, "bulletin", id), { skip: on, skipBy: on ? lc(me.email) : "" }); say(on ? "Marked as not needed." : "Back on the list."); }
+    try { await updateDoc(doc(db, "bulletin", id), { skip: on, skipBy: on ? lc(me.email) : "" }); say(on ? "Marked as not needed." : "Back on the list."); const mm = mails.find(x => x.id === id); log(on ? "mail-skip" : "mail-unskip", "", null, { act: (mm && mm.subject) || "Mail attachment", date: (mm && mm.evDate) || "" }); }
     catch (err) { say("Couldn't update (" + (err.code || "error") + "). The Firestore rules may need the new bulletin section."); } }
 });
 function mailForm() {
