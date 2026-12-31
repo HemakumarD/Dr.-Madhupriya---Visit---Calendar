@@ -36,8 +36,17 @@ css.textContent = `
 #gate .pri{background:#3180a2;color:#fff;flex:1}#gate .sec{background:#eef5f8;color:#3180a2}
 #gate .lnk{background:none;color:#3180a2;padding:.4rem 0;text-decoration:underline;font-weight:400}
 #gate .msg{min-height:1.2rem;font-size:.88rem;margin-top:.6rem;color:#c0392b}#gate .msg.ok{color:#2e7d4f}
-.who{display:inline-flex;flex-direction:column;justify-content:center;font-size:.72rem;line-height:1.15;color:var(--mute);margin-inline-end:.3rem;text-align:end}
-.who b{color:var(--ink);font-size:.8rem}
+.who{display:inline-flex;align-items:center;gap:.5rem;font-size:.72rem;line-height:1.15;color:var(--mute);margin-inline-end:.2rem;padding-inline-start:.9rem;border-inline-start:1px solid var(--line);min-height:2.4rem}
+.who .wt{display:flex;flex-direction:column}.who b{color:var(--ink);font-size:.84rem}
+.who .av{width:2.1rem;height:2.1rem;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:.78rem;flex:none;box-shadow:0 0 0 2px #fff,0 0 0 3px var(--line)}
+/* tidy header: one row, everything the same height and centred */
+header .tools{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-inline-start:auto}header #owners{margin-inline-start:auto}header #owners+.tools{margin-inline-start:0}
+#owners{display:inline-flex;gap:.2rem;background:var(--chip);padding:.22rem;border-radius:.95rem;align-items:center}
+#owners .chip{background:transparent;min-height:2.05rem;padding:.2rem .85rem;border-radius:.7rem;font-weight:600}
+#owners .chip[aria-pressed=true]{background:var(--sel);color:#fff;box-shadow:0 2px 6px #0b1a2b26}
+header .tools .chip,header .tools summary.chip{min-height:2.4rem;display:inline-flex;align-items:center}
+#syncB,#onBtn{min-height:2.4rem;display:inline-flex;align-items:center;gap:.35rem;font-size:.8rem!important;padding:0 .8rem!important}
+#syncB{border-radius:.8rem 0 0 .8rem!important}#onB{margin-inline-start:-.5rem}#onBtn{border-radius:0 .8rem .8rem 0!important;border-inline-start:0!important}
 #toast{position:fixed;left:50%;bottom:1.4rem;transform:translateX(-50%);z-index:90;background:#1d1b2b;color:#fff;padding:.6rem 1rem;border-radius:.7rem;font-size:.9rem;box-shadow:0 .6rem 1.4rem #0004;max-width:90vw}
 #toast[hidden]{display:none}
 #impBar{margin:.6rem 0;padding:.8rem 1rem;border-radius:.8rem;background:color-mix(in srgb,var(--gold) 18%,var(--card));border:1px solid var(--gold);display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
@@ -386,7 +395,8 @@ function start(user) {
   const tools = document.querySelector(".tools");
   if (tools) {
     const w = document.createElement("span"); w.className = "who";
-    w.innerHTML = `<b>${esc(user.email.split("@")[0])}</b>${esc(ROLE_NAME[role])}`;
+    const fullName = (CHAT_NAMES[lc(user.email)] || [user.email.split("@")[0]])[0], ini = fullName.replace(/^Dr\.?\s*/, "").split(/\s+/).map(x => x[0]).join("").slice(0, 2).toUpperCase();
+    w.innerHTML = `<span class="av" style="background:${(CHAT_NAMES[lc(user.email)] || [0, "#5b6b82"])[1]}">${esc(ini)}</span><span class="wt"><b>${esc(fullName)}</b>${esc(ROLE_NAME[role])}</span>`;
     tools.prepend(w);
     const sb = document.createElement("button"); sb.id = "syncB"; sb.className = "syncb wait"; sb.type = "button"; sb.textContent = "⏳ Connecting…"; sb.title = "Live sync status"; sb.onclick = fixSync; w.after(sb);
     const ob = document.createElement("div"); ob.id = "onB"; ob.className = "onb"; ob.innerHTML = `<button type="button" id="onBtn" title="Who is using the app right now">👥 <span id="onN">…</span></button><div id="onL" class="onl" hidden></div>`; sb.after(ob);
