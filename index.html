@@ -769,6 +769,23 @@ function flowMap(){
 }
 const say2=t=>{const x=document.getElementById("toast");if(x){x.textContent=t;x.hidden=false;setTimeout(()=>x.hidden=true,3500);}};
 /* glossy helper bots */
+/* Mail bot: a postman robot on wheels – cap, letter box on its chest, a document in hand. Same 68x84 frame as the helper bots */
+window.mBot=(x,y,k=1,badge=0)=>`<g transform="translate(${x},${y}) scale(${k})"><defs><linearGradient id="pmF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset="1" stop-color="#e2711d"/></linearGradient></defs>
+<ellipse cx="0" cy="34" rx="19" ry="2.6" fill="#0b1a2b" opacity=".2"/>
+<g transform="scale(.62) translate(0,-2)">
+<g class="pmArm"><path d="M-24 0 L-40 -10" stroke="#1d2b44" stroke-width="6" stroke-linecap="round"/><circle cx="-41" cy="-11" r="4" fill="#1d2b44"/></g>
+<rect x="-26" y="-52" width="52" height="8" rx="4" fill="#1d2b44"/><rect x="-18" y="-66" width="36" height="16" rx="4" fill="#1d2b44"/><rect x="-18" y="-56" width="36" height="4" fill="#e5383b"/><rect x="-5" y="-63" width="10" height="7" rx="1.5" fill="#ffd166"/>
+<rect x="-22" y="-44" width="44" height="30" rx="8" fill="url(#pmF)" stroke="#b5530f" stroke-width="1.2"/>
+<g class="pmEye"><circle cx="-9" cy="-30" r="6" fill="#fff"/><circle cx="9" cy="-30" r="6" fill="#fff"/><circle cx="-8" cy="-30" r="3" fill="#0d1520"/><circle cx="10" cy="-30" r="3" fill="#0d1520"/></g>
+<path d="M-6 -20 Q0 -16 6 -20" fill="none" stroke="#0d1520" stroke-width="2" stroke-linecap="round"/>
+<rect x="-24" y="-12" width="48" height="38" rx="7" fill="#1d2b44"/><rect x="-20" y="-8" width="40" height="30" rx="4" fill="#0b7f95"/>
+<rect x="-14" y="-2" width="28" height="18" rx="2" fill="#fff"/><path d="M-14 -2 L0 8 L14 -2" fill="none" stroke="#0b7f95" stroke-width="1.6"/>
+<path d="M24 0 L38 14" stroke="#1d2b44" stroke-width="6" stroke-linecap="round"/><rect x="30" y="12" width="22" height="16" rx="2" fill="#f7e7c6" stroke="#b5530f"/><path d="M33 17h16M33 21h12" stroke="#b5530f" stroke-width="1.2"/>
+<rect x="-22" y="26" width="44" height="8" rx="3" fill="#1d2b44"/>
+<g class="pmWh"><circle cx="-12" cy="40" r="8" fill="#1d2b44"/><circle cx="-12" cy="40" r="3" fill="#9aa6b8"/><path d="M-12 33v14M-19 40h14" stroke="#9aa6b8" stroke-width="1.3"/></g>
+<g class="pmWh"><circle cx="12" cy="40" r="8" fill="#1d2b44"/><circle cx="12" cy="40" r="3" fill="#9aa6b8"/><path d="M12 33v14M5 40h14" stroke="#9aa6b8" stroke-width="1.3"/></g>
+${badge?`<g><circle cx="24" cy="-44" r="9" fill="#e5383b" stroke="#fff" stroke-width="2"/><text x="24" y="-40" text-anchor="middle" font-family="Calibri,Arial,sans-serif" font-size="12" font-weight="700" fill="#fff">${badge>9?"9+":badge}</text></g>`:""}
+</g></g>`;
 window.gBot=(x,y,col,id,k=1)=>{const d=(id*.37).toFixed(2);return `<g transform="translate(${x},${y}) scale(${k})" filter="url(#gbS)"><g><animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="2.6s" begin="${d}s" repeatCount="indefinite"/>
 <line x1="0" y1="-29" x2="0" y2="-36" stroke="#c9d2dc" stroke-width="2.2"/><circle cx="0" cy="-38" r="3.4" style="fill:${col}" filter="url(#gbG)"><animate attributeName="opacity" values="1;.35;1" dur="1.3s" repeatCount="indefinite"/></circle>
 <ellipse cx="-10" cy="22" rx="4.5" ry="7" fill="url(#gbW)" stroke="#c3ccd6" stroke-width=".8"/><ellipse cx="10" cy="22" rx="4.5" ry="7" fill="url(#gbW)" stroke="#c3ccd6" stroke-width=".8"/>
@@ -798,9 +815,10 @@ function flowExtras(W,t,lanes,ST,pc){
     if(e.type==="AIC Visit"&&e.dr&&!PBE[e.id])A.push({e,lv:1.5,c:"var(--mag)",why:"OPD held – add the patients seen",b:["pt"]});
     if(["CME / Talk","Hospital Session"].includes(e.type)&&!FBE[e.id])A.push({e,lv:1.5,c:"var(--mag)",why:"Delivered – upload the attendee list photo",b:["att"]});});
   (window.__ptDue?window.__ptDue():[]).forEach(d=>A.push({e:{id:d.p.id,act:`Patient ${d.p.ini}${d.p.age?" ("+d.p.age+")":""} · #${d.p.sn}`,date:d.date||t,loc:d.p.city||"",own:`Ref. by ${d.p.refBy||"—"}`},lv:d.lv,c:"var(--mag)",why:d.q,b:["popen"]}));
+  (window.__mailPend?window.__mailPend():[]).forEach(m=>A.push({e:{id:m.id,act:`📎 ${m.subject||"Mail attachment"}`,date:m.date||t,loc:`from ${m.from}`,own:m.att.join(", ").slice(0,40),link:m.link},lv:1.4,c:"#5b5bd6",why:"Mail attachment not saved to Files",b:["msave"]}));
   A.sort((a,b)=>b.lv-a.lv||a.e.date.localeCompare(b.e.date));
-  const BT={pt:e=>`<button class="cf" data-ptadd="${e.id}">👥 Add patients</button>`,att:e=>`<button class="cf" data-cmeadd="${e.id}">📷 Upload list</button>`,popen:e=>`<button class="cf" data-ptopen="${e.id}">Update</button>`,done:e=>`<button class="ok" data-done="${e.id}">✓ Done</button>`,cf:e=>`<button class="cf" data-conf="${e.id}">Confirm</button>`,mv:e=>`<button data-mv="${e.id}">📅 Reschedule</button>`};
-  $("factN").textContent=A.length?`${A.length} item${A.length>1?"s":""} · overdue or unconfirmed visits, missing OPD patients / CME lists, and patient follow-ups`:"";
+  const BT={pt:e=>`<button class="cf" data-ptadd="${e.id}">👥 Add patients</button>`,att:e=>`<button class="cf" data-cmeadd="${e.id}">📷 Upload list</button>`,popen:e=>`<button class="cf" data-ptopen="${e.id}">Update</button>`,msave:e=>`${e.link?`<button class="cf" data-mopen="${esc(e.link)}">⬇ Open mail</button>`:""}<button class="cf" data-msave="${esc(e.id)}">📁 Save to Files</button>`,done:e=>`<button class="ok" data-done="${e.id}">✓ Done</button>`,cf:e=>`<button class="cf" data-conf="${e.id}">Confirm</button>`,mv:e=>`<button data-mv="${e.id}">📅 Reschedule</button>`};
+  $("factN").textContent=A.length?`${A.length} item${A.length>1?"s":""} · overdue or unconfirmed visits, missing OPD patients / CME lists, patient follow-ups and unsaved mail attachments`:"";
   $("flowAct").innerHTML=A.length?A.slice(0,st.actAll?99:6).map(a=>`<div class="fa" style="--ac:${a.c}"><span class="sv"></span><div class="tx"><b>${esc(a.e.act)}</b><small><span class="why">${a.why}</span>${fd(a.e.date)} · ${esc(String(a.e.loc||"").slice(0,30))} · ${esc(a.e.own)}</small></div><div class="bt">${a.b.map(k=>BT[k](a.e)).join("")}</div></div>`).join("")+(A.length>6?`<div class="fa-more"><button data-actall>${st.actAll?"Show fewer":`Show all ${A.length}`}</button></div>`:""):`<div class="fa-none">✓ All clear – nothing needs action right now.</div>`;
   /* stats */
   const cf=W.filter(e=>e.st==="Confirmed"||e.st==="Done").length,mv=W.filter(e=>e.moved&&e.moved!==e.date),pp=mv.filter(e=>e.date>e.moved).length,wk=P.filter(e=>{const n=dd(e.date);return n>=0&&n<=7;}).length;
@@ -813,10 +831,11 @@ function flowExtras(W,t,lanes,ST,pc){
     ["cme","CME bot","var(--ora)","Tracks CMEs and talks until delivered.",`${cm.filter(e=>e.st==="Done").length}/${cm.length} delivered`],
     ["late","Alert bot","var(--red)","Flags anything past its date, not done.",lt.length?`${lt.length} overdue – escalate`:"All clear"],
     ["done","Progress bot","#2e9e5b","Keeps the overall % live for everyone.",`${pc}% complete`],
-    ["pts","Conversion bot","var(--mag)","Follows every OP patient until admitted, discharged and billed.",window.__ptDue?(window.__ptDue().length?`${window.__ptDue().length} follow-up${window.__ptDue().length>1?"s":""} pending`:"All patients up to date"):"Sign in to see patients"]];
+    ["pts","Conversion bot","var(--mag)","Follows every OP patient until admitted, discharged and billed.",window.__ptDue?(window.__ptDue().length?`${window.__ptDue().length} follow-up${window.__ptDue().length>1?"s":""} pending`:"All patients up to date"):"Sign in to see patients"],
+    ["mail","Mail bot","#5b5bd6","Reads Outlook for Dr. Madhupriya mails and chases attachments into Files.",window.__mailFacts?(window.__mailFacts.pend?`${window.__mailFacts.pend} attachment${window.__mailFacts.pend>1?"s":""} to save`:`${window.__mailFacts.week} mail${window.__mailFacts.week===1?"":"s"} this week · all saved`):"Sign in to see mails"]];
   window.__roamInit&&window.__roamInit();
   window.__botFacts={nx,fl,ai,cm,aw,lt,pc,t,P,A,dd,fd,PBE:window.__ptByEv||{},FBE:window.__fileByEv||{}};
-  $("flowBots").innerHTML=B.map(([k,n,c,d,v],i)=>`<button class="fbot" data-bgo="${k}" style="--bc:${c}"><svg viewBox="-34 -46 68 84" width="52" height="64" aria-hidden="true">${window.gBot(0,0,c,i)}</svg><span class="wire"></span><b>${n}</b><span>${d}</span><em><i></i>${esc(v)}</em></button>`).join("");
+  $("flowBots").innerHTML=B.map(([k,n,c,d,v],i)=>`<button class="fbot" data-bgo="${k}" style="--bc:${c}"><svg viewBox="-34 -46 68 84" width="52" height="64" aria-hidden="true">${k==="mail"&&window.mBot?window.mBot(0,0,.85,(window.__mailFacts||{}).pend||0):window.gBot(0,0,c,i)}</svg><span class="wire"></span><b>${n}</b><span>${d}</span><em><i></i>${esc(v)}</em></button>`).join("");
 }
 document.addEventListener("click",ev=>{
   const pa=ev.target.closest("[data-ptadd]");if(pa){ev.stopPropagation();const e=window.__ev(pa.dataset.ptadd);if(e&&window.__ptAdd)window.__ptAdd({evId:String(e.id),appt:e.date,src:"AIC OPD",city:String(e.loc||"").replace(/\s*\(.*\)/,""),refTo:"Dr. R.G.S. Madhupriya"});else say2("Patient tracker loads after sign-in.");return;}
@@ -826,13 +845,14 @@ document.addEventListener("click",ev=>{
   if(ev.target.closest("[data-actall]")){st.actAll=!st.actAll;flowMap();return;}
   const g=ev.target.closest("[data-bgo]");if(!g)return;const k=g.dataset.bgo,base={m:"all",o:"all",t:"all",s:"all"};
   if(k==="aic"){showTab("aic");return;}
+  if(k==="mail"){showTab("mail");return;}
   if(k==="pts"){window.__ptFilter&&window.__ptFilter("due");showTab("pts");return;}
   if(k==="plan"){const t=todayS(),nx=list().filter(e=>e.type!=="Blocked"&&e.st!=="Done"&&e.date>=t).sort((a,b)=>a.date.localeCompare(b.date))[0];if(nx){st.sel=nx.date;st.ym=ym(nx.date);}showTab("overview");all();return;}
   pf={...base,...(k==="field"?{t:"Field Visit",s:"pending"}:k==="cme"?{t:"CME / Talk",s:"pending"}:k==="late"?{s:"late"}:{s:"done"})};showTab("plan");plan();});
 /* structured bot patrol: each bot docks on its own line, walks along the lines to the station it is checking, the partner comes over, they talk, then both walk back */
 (()=>{
   const H=430,HY=215;
-  const BOTS={plan:["Planner","var(--brand)",[70,HY-30]],field:["Field bot","var(--teal)",[812,68]],aic:["AIC chaser","var(--blue)",[812,163]],cme:["CME bot","var(--ora)",[812,258]],pts:["Conversion","var(--mag)",[852,353]],done:["Progress","#2e9e5b",[930,HY-30]],late:["Alert bot","var(--red)",[968,418]]};
+  const BOTS={plan:["Planner","var(--brand)",[70,HY-30]],field:["Field bot","var(--teal)",[812,68]],aic:["AIC chaser","var(--blue)",[812,163]],cme:["CME bot","var(--ora)",[812,258]],pts:["Conversion","var(--mag)",[852,353]],done:["Progress","#2e9e5b",[930,HY-30]],late:["Alert bot","var(--red)",[968,418]],mail:["Mail bot","#5b5bd6",[70,418]]};
   const LANEY={field:68,aic:163,cme:258,pts:353};
   let on=true,els={},pos={},busy=false,timer=null,turn=0;
   try{on=localStorage.getItem("acc-roam")!=="off";}catch(e){}
@@ -842,7 +862,7 @@ document.addEventListener("click",ev=>{
     d.classList.toggle("edgeR",x>800);d.classList.toggle("edgeL",x<170);d.classList.toggle("top",y<130);}
   function build(){const s=stage();if(!s||!window.gBot)return false;s.innerHTML="";els={};pos={};
     Object.entries(BOTS).forEach(([k,[n,c,dk]],i)=>{const d=document.createElement("div");d.className="rb";d.style.setProperty("--bc",c);d.dataset.bgo=k;d.title=n+" – tap to see its list";
-      d.innerHTML=`<svg viewBox="-34 -46 68 84" aria-hidden="true">${window.gBot(0,0,c,i)}</svg><span class="nm">${n}</span><div class="bub"></div>`;
+      d.innerHTML=`<svg viewBox="-34 -46 68 84" aria-hidden="true">${k==="mail"&&window.mBot?window.mBot(0,0,.85):window.gBot(0,0,c,i)}</svg><span class="nm">${n}</span><div class="bub"></div>`;
       s.appendChild(d);els[k]=d;setXY(k,dk[0],dk[1]);});return true;}
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
   async function walkL(k,x,y,horizFirst){const d=els[k];if(!d)return;const [cx,cy]=pos[k];d.classList.add("walk");
@@ -864,6 +884,8 @@ document.addEventListener("click",ev=>{
     out.push({a:"cme",at:[miss?700:300,LANEY.cme],ta:`${cmD.length}/${F.cm.length} CMEs & talks delivered${miss?`, but ${miss} attendee list${miss>1?"s":""} missing`:""}.`,b:miss?"late":"done",tb:miss?"⚠ Upload the attendee list photo – tap 📷 on the CME.":`✓ Noted. Overall plan is ${F.pc}% complete.`});
     if(window.__pts){const due=window.__ptDue();out.push(due.length?{a:"pts",at:[450,LANEY.pts],ta:`${due.length} patient${due.length>1?"s":""} waiting for an answer. #${due[0].p.sn} ${due[0].p.ini}: ${due[0].q}`,b:"plan",tb:"Added to Needs action. Keep asking until it's closed."}
       :{a:"pts",at:[770,LANEY.pts],ta:"✓ Every patient is up to date – no follow-ups pending.",b:"done",tb:"Nice – OP → IP tracking is clean."});}
+    const MF=window.__mailFacts;if(MF){const pd=window.__mailPend?window.__mailPend():[];out.push(pd.length?{a:"mail",at:[290,LANEY.aic],ta:`📎 ${pd.length} mail attachment${pd.length>1?"s":""} not in Files yet. First: ${String(pd[0].subject).slice(0,26)} (from ${String(pd[0].from).slice(0,14)}).`,b:"plan",tb:"Open the Mail bulletin tab: ⬇ Open mail, download, then 📁 Save to Files."}
+      :{a:"mail",at:[290,LANEY.aic],ta:`✉ ${MF.week} mail${MF.week===1?"":"s"} about Dr. Madhupriya this week – every attachment is saved in Files.`,b:"done",tb:MF.last?`Latest from ${String(MF.last.from).slice(0,16)}: ${String(MF.last.status).slice(0,40)}`:"Good – mail trail is complete."});}
     const lt=F.lt.slice().sort((a,b)=>a.date.localeCompare(b.date)),ln=lt.length?(lt[0].type==="AIC Visit"&&lt[0].dr?"aic":["CME / Talk","One-on-One Meet","Hospital Session"].includes(lt[0].type)?"cme":"field"):null;
     out.push(lt.length?{a:"late",at:[400,LANEY[ln]],ta:`⚠ ${lt.length} item${lt.length>1?"s":""} overdue. Oldest: ${String(lt[0].act).slice(0,28)} (${fd(lt[0].date)}).`,b:"plan",tb:"Moving it to the top of Needs action – Done or 📅 Reschedule it."}
       :{a:"late",at:BOTS.late[2],ta:"✓ Patrol done – nothing overdue anywhere.",b:"done",tb:`Plan is ${F.pc}% complete – keep going!`});
