@@ -82,7 +82,8 @@ css.textContent = `
 #fbMail .mst{font-weight:700}#fbMail .who2{font-size:.78rem;color:var(--mute)}#fbMail .auto{font-size:.68rem;color:var(--teal);font-weight:800}
 #fbMail .lk2{color:var(--brand);font-weight:700;text-decoration:none;white-space:nowrap}#fbMail .evl{all:unset;cursor:pointer;color:var(--brand);font-weight:700;text-decoration:underline;white-space:nowrap}
 #fbMail .mbot{display:flex;gap:.8rem;align-items:flex-start;margin:.7rem 0 .2rem;padding:.7rem .8rem;border-radius:.9rem;background:linear-gradient(135deg,#5b5bd61a,#0b7f9514);border:1px solid #5b5bd640}
-#fbMail{position:relative}#fbMail .mdock{width:132px;height:100px;flex:none}
+#fbMail{position:relative}#fbMail .mdock{width:236px;height:150px;flex:none;position:relative}#fbMail .mdock .pbox{position:absolute;left:0;top:0;width:100px;height:150px}#fbMail .mdock .pbox svg{width:100%;height:100%}
+@media (max-width:640px){#fbMail .mbot{flex-direction:column}}
 #mRoam{position:absolute;left:0;top:0;width:132px;height:100px;z-index:5;transition:left 2s linear,top 2s linear;cursor:pointer}
 #mRoam svg{width:132px;height:100px;overflow:visible;display:block}
 #mRoam .bub{position:absolute;bottom:calc(100% - 4px);left:62px;width:max-content;max-width:250px;background:#1d2b44;color:#fff;font-size:.8rem;line-height:1.3;padding:.45rem .65rem;border-radius:.8rem .8rem .8rem .2rem;box-shadow:0 6px 18px #0b1a2b40;opacity:0;transform:translateY(6px);transition:.25s;pointer-events:none}
@@ -91,6 +92,7 @@ css.textContent = `
 #mRoam.walk{pointer-events:none}#mRoam .atWh{transform-box:fill-box;transform-origin:center}#mRoam.walk .atWh{animation:pmSpin 1.6s linear infinite}
 #mRoam .puffs,#mRoam .beam{opacity:0}#mRoam.walk .puffs{animation:atPuff 1.4s ease-out infinite}#mRoam.walk .beam{opacity:.8}
 #mRoam.walk .atvRide{animation:atBump 1.1s ease-in-out infinite}
+#mRoam .crank{transform-box:fill-box;transform-origin:center}#mRoam.walk .crank{animation:pmSpin 1.2s linear infinite}
 @keyframes atBump{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-1.5px) rotate(-1.5deg)}50%{transform:translateY(.5px) rotate(.8deg)}75%{transform:translateY(-1px) rotate(1.4deg)}}
 @keyframes atPuff{0%{opacity:.9;transform:translateX(0) scale(.6)}100%{opacity:0;transform:translateX(-10px) scale(1.4)}}
 #mRoam.talk .pmArm{animation:pmWave .45s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:100% 50%}
@@ -805,7 +807,7 @@ function drawMailBot() {
   const box = $("mBot"); if (!box) return;
   const P = attPending(), wk = new Date(Date.now() - 7 * 864e5).toISOString(), recent = mails.filter(m => (m.at || "") >= wk), lastM = mails[0];
   window.__mailFacts = { pend: P.length, week: recent.length, total: mails.length, last: lastM ? { from: lastM.from || "", status: lastM.status || lastM.subject || "", date: String(lastM.at || "").slice(0, 10) } : null };
-  const svg = `<div class="mdock" id="mDock"></div>`;
+  const svg = `<div class="mdock" id="mDock"><div class="pbox" title="Mail box">${window.mailBox ? window.mailBox(P.length) : ""}</div></div>`;
   let body;
   if (P.length) {
     body = `<p>I found <b>${P.length} mail${P.length > 1 ? "s" : ""} with attachments</b> that ${P.length > 1 ? "are" : "is"} not in <b>Files</b> yet. Please save ${P.length > 1 ? "them" : "it"} so all three of you have ${P.length > 1 ? "them" : "it"} in one place:</p>
@@ -825,7 +827,7 @@ function drawMailBot() {
 const mRoam = (() => {
   let el = null, timer = null, turn = 0, busy = false, idle = 0;
   const sec = () => $("fbMail");
-  const art = () => window.mBotATV ? window.mBotATV(attPending().length) : "";
+  const art = () => window.mBotCycle ? window.mBotCycle(attPending().length) : "";
   const wait = ms => new Promise(r => setTimeout(r, ms));
   function rel(node) { const a = sec().getBoundingClientRect(), b = node.getBoundingClientRect(); return { x: b.left - a.left, y: b.top - a.top, w: b.width, h: b.height }; }
   function place(x, y, anim) {
@@ -848,7 +850,7 @@ const mRoam = (() => {
     const cy = parseFloat(el.style.top) || 0;
     await leg(x, cy); await leg(x, y); el.classList.remove("walk");
   }
-  function homeXY() { const d = $("mDock"); return d ? rel(d) : null; }
+  function homeXY() { const d = $("mDock"); if (!d) return null; const p = rel(d); return { x: p.x + 102, y: p.y + 48 }; }
   async function home(now) { const p = homeXY(); if (!p) return; if (now) place(p.x, p.y, false); else await moveTo(p.x, p.y); }
   async function say(t, ms) { el.classList.remove("goL"); const b = el.querySelector(".bub"); b.textContent = t; b.classList.add("on"); el.classList.add("talk"); await wait(ms || 4200); b.classList.remove("on"); el.classList.remove("talk"); }
   function ensure() {
