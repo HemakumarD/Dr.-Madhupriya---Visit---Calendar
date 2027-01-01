@@ -61,7 +61,7 @@ header .tools .chip,header .tools summary.chip{min-height:2.4rem;display:inline-
 .logs .act{display:inline-block;padding:.05rem .5rem;border-radius:1rem;font-size:.74rem;font-weight:700;color:#fff;background:var(--gray)}
 .logs .act.open{background:var(--blue)}.logs .act.add{background:var(--teal)}.logs .act.edit{background:var(--gold);color:#1d1b2b}
 .logs .act.delete{background:var(--red)}.logs .act.done,.logs .act.undone{background:#2e9e5b}.logs .act.joint{background:var(--pur)}.logs .act.postpone{background:#e8710a}.logs .act.prepone{background:#0b6fa8}
-.logs .act.bot-mail,.logs .act.bot-file,.logs .act.bot-confirm,.logs .act.bot-move{background:#5b5bd6}.logs .act.mail-skip,.logs .act.mail-unskip,.logs .act.mail-add,.logs .act.mail-delete{background:var(--teal)}
+.logs .act.bot-mail,.logs .act.bot-file,.logs .act.bot-confirm,.logs .act.bot-move,.logs .act.bot-ad{background:#5b5bd6}.logs .act.mail-skip,.logs .act.mail-unskip,.logs .act.mail-add,.logs .act.mail-delete{background:var(--teal)}
 .logs .act.import,.logs .act.restore,.logs .act.file-add,.logs .act.file-delete,.logs .act.pt-add,.logs .act.pt-update,.logs .act.pt-delete{background:var(--mag)}
 #fbPts .pth{display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap;align-items:center}
 #fbPts .pst{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.55rem;margin:.6rem 0}
@@ -354,11 +354,12 @@ function drawOnline() {
 let botreqs = [];
 const reqEv = r => [...last.values()].map(j => JSON.parse(j)).find(e => e.type === "AIC Visit" && e.date === r.evDate && (!r.loc || String(e.loc || e.act).toLowerCase().includes(String(r.loc).toLowerCase().split(" ")[0]))) || [...last.values()].map(j => JSON.parse(j)).find(e => e.type === "AIC Visit" && e.date === r.evDate);
 function botReqStart() {
-  unsubs.push(onSnapshot(collection(db, "botreq"), snap => { botreqs = snap.docs.map(d => ({ id: d.id, ...d.data() })); processReqs(); window.__all && window.__all(); }, () => {}));
+  unsubs.push(onSnapshot(collection(db, "botreq"), snap => { botreqs = snap.docs.map(d => ({ id: d.id, ...d.data() })); processReqs(); try { drawWatch(); } catch (e) {} window.__all && window.__all(); }, () => {}));
 }
 async function markReq(r, result) { try { await updateDoc(doc(db, "botreq", r.id), { done: "1", doneBy: lc(me.email), result }); } catch (e) {} }
 function processReqs() {
   if (!me || role === "viewer" || !ready || !last.size) return;
+  processAdReqs();
   botreqs.filter(r => !r.done && r.action === "confirm").forEach(r => {
     const e = reqEv(r);
     if (!e) return markReq(r, "no matching AIC date");
@@ -366,6 +367,30 @@ function processReqs() {
     if (window.__botApply && window.__botApply(e.id, { st: "Confirmed" })) { log("bot-confirm", String(e.id), null, { act: e.act + " – confirmed by mail" + (r.from ? " from " + r.from : ""), date: e.date }); markReq(r, "confirmed"); say(`✉ Mail bot: ${e.act} (${e.date}) marked Confirmed from the AIC team's reply.`); }
   });
 }
+/* ad / creative news from mails: "adplan" = an ad is planned, "creative" = creative received/ready, "adbooked" = newspaper ad booked */
+function processAdReqs() {
+  const T = { adplan: ["p"], creative: ["p", "c"], adbooked: ["p", "a"] };
+  botreqs.filter(r => !r.done && T[r.action]).forEach(r => {
+    const e = reqEv(r); if (!e) return markReq(r, "no matching AIC date");
+    const cur = String(e.prep || "").split(",").filter(Boolean), add = T[r.action].filter(k => !cur.includes(k));
+    if (!add.length) return markReq(r, "already set");
+    if (window.__botApply && window.__botApply(e.id, { prep: [...cur, ...add].join(",") })) {
+      const what = { adplan: "ad planned", creative: "creative ready", adbooked: "newspaper ad booked" }[r.action];
+      log("bot-ad", String(e.id), null, { act: `${e.act} – ${what} (from mail${r.from ? " by " + r.from : ""}${r.note ? ": " + r.note : ""})`, date: e.date });
+      markReq(r, what); say(`✉ Mail bot: ${e.act} (${e.date}) – ${what}.`);
+    }
+  });
+}
+/* AIC surveillance bot: shows what the mail bot last checked and did for the AIC tracker */
+function drawWatch() {
+  const el = document.getElementById("aicWatch"); if (!el || !window.gBot) return;
+  const auto = mails.filter(m => m.src === "auto").map(m => m.at || "").sort().pop() || "";
+  const acts = botreqs.filter(r => r.done && r.result && !/no matching|already/.test(r.result)).sort((a, b) => String(b.at || "").localeCompare(String(a.at || ""))).slice(0, 3);
+  const wait = botreqs.filter(r => !r.done && r.action === "move").length;
+  const f = t => { try { return new Date(t).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); } catch (e) { return t; } };
+  el.innerHTML = `<svg width="44" height="50" viewBox="-22 -24 44 62" aria-hidden="true">${window.gBot(0, 0, "#4285F4", 7, .9)}</svg><div><div><span class="dot"></span><b>AIC watch bot</b> – reads AIC mails twice a day (10:47 & 17:47) for confirmations, date changes and ad news.</div><div class="awl">${auto ? "Last mail check: " + esc(f(auto)) : "Waiting for the first mail check"}${wait ? ` · ${wait} date change${wait > 1 ? "s" : ""} waiting for approval` : ""}${acts.length ? " · Recent: " + acts.map(r => esc((r.loc || "") + " " + (r.evDate || "").slice(5) + " – " + r.result)).join("; ") : ""}</div></div>`;
+}
+setInterval(() => { try { drawWatch(); } catch (e) {} }, 15000);
 window.__botSug = () => botreqs.filter(r => !r.done && r.action === "move" && r.newDate).map(r => { const e = reqEv(r); return e ? { id: r.id, act: e.act, evId: e.id, evDate: r.evDate, newDate: r.newDate, from: r.from || "", note: r.note || "" } : null; }).filter(Boolean);
 document.addEventListener("click", async ev => {
   const a = ev.target.closest("[data-bapply]"), ig = ev.target.closest("[data-bignore]");
@@ -560,7 +585,7 @@ function logsUI() {
   }, err => { $("logB").innerHTML = `<tr><td colspan="5">Couldn't load the log (${esc(err.code || "error")}).</td></tr>`; }));
 }
 const when = l => l.t?.toDate ? l.t.toDate().toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "just now";
-const WHAT = { open: "Opened app", add: "Added", edit: "Edited", delete: "Deleted", done: "Marked done", undone: "Un-marked done", joint: "Joint change", postpone: "Postponed", prepone: "Preponed", import: "Loaded plan", restore: "Restored", "file-add": "Attached file", "file-delete": "Removed file", "pt-add": "Added patient", "pt-update": "Updated patient", "pt-delete": "Removed patient", "mail-add": "Added mail row", "mail-delete": "Removed mail row", "mail-skip": "Marked not needed", "mail-unskip": "Undid not needed", "bot-mail": "Mail bot: new mail", "bot-confirm": "Mail bot: confirmed date", "bot-move": "Applied mail date change", "bot-file": "Mail bot: copied file" };
+const WHAT = { open: "Opened app", add: "Added", edit: "Edited", delete: "Deleted", done: "Marked done", undone: "Un-marked done", joint: "Joint change", postpone: "Postponed", prepone: "Preponed", import: "Loaded plan", restore: "Restored", "file-add": "Attached file", "file-delete": "Removed file", "pt-add": "Added patient", "pt-update": "Updated patient", "pt-delete": "Removed patient", "mail-add": "Added mail row", "mail-delete": "Removed mail row", "mail-skip": "Marked not needed", "mail-unskip": "Undid not needed", "bot-mail": "Mail bot: new mail", "bot-confirm": "Mail bot: confirmed date", "bot-move": "Applied mail date change", "bot-ad": "Mail bot: ad / creative", "bot-file": "Mail bot: copied file" };
 /* the scheduled mail bot cannot write to the log (it has no sign-in), so its work is shown here from the bulletin itself */
 function allLogs() {
   const T = iso => { const d = new Date(iso); return isNaN(d) ? null : { toDate: () => d, ms: d.getTime() }; };
