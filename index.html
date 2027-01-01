@@ -336,6 +336,13 @@ input[type=checkbox]{width:1.3rem;height:1.3rem;min-height:0}
 .tabs button{appearance:none;border:0;background:none;font:inherit;padding:.6rem 1.1rem;color:var(--mute);font-weight:700;border-bottom:3px solid transparent;margin-bottom:-2px;cursor:pointer;white-space:nowrap}
 .tabs button:hover{color:var(--ink)}
 .tabs button[aria-selected="true"]{color:var(--brand);border-bottom-color:var(--gold)}
+.li{width:1.05em;height:1.05em;vertical-align:-.17em;margin-inline-end:.38em;flex:none;display:inline-block}.li.end{margin:0 0 0 .3em}
+.tabs .li{width:1.1em;height:1.1em;margin-inline-end:.45em}
+.ins{margin-top:1rem}.insh{display:flex;align-items:baseline;gap:.8rem;flex-wrap:wrap;margin-bottom:.6rem}
+.insg{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.7rem}
+.chb{background:var(--chip);border-radius:.9rem;padding:.6rem .7rem .3rem;border:1px solid var(--line)}.chb h4{margin:0 0 .2rem;font-size:.86rem;color:var(--ink)}
+.ch{height:clamp(13rem,20vw,19rem);width:100%}
+.chip.wa{background:#25D366!important;color:#fff!important;font-weight:700;min-height:2rem;padding:.2rem .8rem}.chip.wa:hover{background:#1ebe5a!important}
 .tabs small{font-weight:400;font-size:.72rem;margin-inline-start:.4rem;background:var(--chip);border-radius:1rem;padding:.05rem .5rem;color:var(--mute)}
 /* Google-colour tabs: blue, red, yellow, green in turn */
 .tabs{gap:.35rem;padding:.25rem .1rem 0;border-bottom:3px solid #e8eaed}
@@ -420,6 +427,30 @@ input[type=checkbox]{width:1.3rem;height:1.3rem;min-height:0}
 <meta name="theme-color" content="#3180a2">
 <meta name="description" content="Dr. R.G.S. Madhupriya field visit calendar – Apollo Cancer Centres, Vanagaram">
 <link rel="manifest" href="manifest.webmanifest">
+<script>
+/* Icons: Lucide (lucide.dev, ISC licence, © Lucide Icons and Contributors) – a small built-in set, so the app works offline */
+window.LI={"layout-dashboard":"<rect width='7' height='9' x='3' y='3' rx='1' /> <rect width='7' height='5' x='14' y='3' rx='1' /> <rect width='7' height='9' x='14' y='12' rx='1' /> <rect width='7' height='5' x='3' y='16' rx='1' />","route":"<path d='M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15' /> <circle cx='18' cy='19' r='3' /> <circle cx='6' cy='5' r='3' />","table-2":"<path d='M3 9h18' /> <path d='M9 3v18' /> <rect x='3' y='3' width='18' height='18' rx='2' />","building-2":"<path d='M10 12h4' /> <path d='M10 8h4' /> <path d='M14 21v-3a2 2 0 0 0-4 0v3' /> <path d='M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2' /> <path d='M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16' />","users":"<path d='M14 22v-1a3 3 0 0 0-3-3H5a3 3 0 0 0-3 3v1' /> <path d='M22 16v-1a3 3 0 0 0-3-3h-4' /> <circle cx='16' cy='5' r='3' /> <circle cx='8' cy='11' r='3' />","mail":"<path d='m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7' /> <rect x='2' y='4' width='20' height='16' rx='2' />","folder-open":"<path d='m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2' />","history":"<path d='M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8' /> <path d='M3 3v5h5' /> <path d='M12 7v5l4 2' />","plus":"<path d='M5 12h14' /> <path d='M12 5v14' />","chevron-down":"<path d='m6 9 6 6 6-6' />","calendar-clock":"<path d='M16 2v3' /> <path d='M17 15.5v1.7l1 .625' /> <path d='M21 8.936V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.935' /> <path d='M3 9h9.873' /> <path d='M8 2v3' /> <circle cx='17' cy='17' r='5' />","camera":"<path d='M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z' /> <circle cx='12' cy='13' r='3' />","folder-input":"<path d='M2 13h8' /> <path d='M2 9V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1' /> <path d='m7 16 3-3-3-3' />","download":"<path d='M12 15V3' /> <path d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4' /> <path d='m7 10 5 5 5-5' />","paperclip":"<path d='m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551' />","check":"<path d='M20 6 9 17l-5-5' />","bot":"<path d='M12 8V4H8' /> <rect width='16' height='12' x='4' y='8' rx='2' /> <path d='M2 14h2' /> <path d='M20 14h2' /> <path d='M15 13v2' /> <path d='M9 13v2' />","smartphone":"<rect x='6' y='2' width='12' height='20' rx='2' ry='2' /> <path d='M12 18h.01' />","hourglass":"<path d='M5 22h14' /> <path d='M5 2h14' /> <path d='M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22' /> <path d='M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2' />","triangle-alert":"<path d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3' /> <path d='M12 9v4' /> <path d='M12 17h.01' />","clock":"<circle cx='12' cy='12' r='10' /> <path d='M12 6v6l4 2' />","message-square":"<path d='M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z' />","link":"<path d='m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13' /> <path d='m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11' /> <path d='m9 15 6-6' />","image":"<rect width='18' height='18' x='3' y='3' rx='2' ry='2' /> <circle cx='9' cy='9' r='2' /> <path d='m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21' />","file-text":"<path d='M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z' /> <path d='M14 2v5a1 1 0 0 0 1 1h5' /> <path d='M10 9H8' /> <path d='M16 13H8' /> <path d='M16 17H8' />","sheet":"<rect width='18' height='18' x='3' y='3' rx='2' ry='2' /> <line x1='3' x2='21' y1='9' y2='9' /> <line x1='3' x2='21' y1='15' y2='15' /> <line x1='9' x2='9' y1='9' y2='21' /> <line x1='15' x2='15' y1='9' y2='21' />","presentation":"<path d='M2 3h20' /> <path d='M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3' /> <path d='m7 21 5-5 5 5' />","file":"<path d='M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z' /> <path d='M14 2v5a1 1 0 0 0 1 1h5' />","x":"<path d='M18 6 6 18' /> <path d='m6 6 12 12' />","undo-2":"<path d='M9 14 4 9l5-5' /> <path d='M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11' />","send":"<path d='M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z' /> <path d='M20.7 3.3 9.34 14.66' />","trash-2":"<path d='M10 11v6' /> <path d='M14 11v6' /> <path d='M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6' /> <path d='M3 6h18' /> <path d='M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2' />","pencil":"<path d='M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z' /> <path d='m15 5 4 4' />","bar-chart-3":"<path d='M3 3v16a2 2 0 0 0 2 2h16' /> <path d='M18 17V9' /> <path d='M13 17V5' /> <path d='M8 17v-3' />","bell":"<path d='M10.268 21a2 2 0 0 0 3.464 0' /> <path d='M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326' />","user-round-plus":"<path d='M2 21a8 8 0 0 1 13.292-6' /> <circle cx='10' cy='8' r='5' /> <path d='M19 16v6' /> <path d='M22 19h-6' />"};
+window.icon=(n,c="")=>`<svg class="li ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LI[n]||""}</svg>`;
+(()=>{
+  const TABI={overview:"layout-dashboard",flow:"route",plan:"table-2",aic:"building-2",pts:"users",mail:"mail",files:"folder-open",logs:"history"};
+  const EM=[["📅","calendar-clock"],["📷","camera"],["👥","users"],["📁","folder-input"],["⬇️","download"],["⬇","download"],["✉️","mail"],["✉","mail"],["📎","paperclip"],["✓","check"],["🤖","bot"],["📲","smartphone"],["⏳","hourglass"],["⚠️","triangle-alert"],["⚠","triangle-alert"],["🕑","clock"],["💬","message-square"],["🔗","link"],["+ ","plus"],["＋","plus"]];
+  function fixBtn(el){
+    if(el.closest(".bub,.mVis,#mRoam,#botStage,.rb"))return;
+    const tn=[...el.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());if(!tn)return;
+    let t=tn.textContent.replace(/^\s+/,"");const hit=EM.find(([e])=>t.startsWith(e));
+    if(hit&&tn===[...el.childNodes].find(n=>n.nodeType!==3||n.textContent.trim())){tn.textContent=t.slice(hit[0].length).replace(/^\s+/,"");tn.before(document.createRange().createContextualFragment(icon(hit[1])));}
+    const last=[...el.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim()).pop();
+    if(last&&/\s*▾\s*$/.test(last.textContent)){last.textContent=last.textContent.replace(/\s*▾\s*$/,"");last.after(document.createRange().createContextualFragment(icon("chevron-down","end")));}
+  }
+  function run(){
+    document.querySelectorAll("[data-tabbtn]").forEach(b=>{if(!b.querySelector(".li")&&TABI[b.dataset.tabbtn])b.insertAdjacentHTML("afterbegin",icon(TABI[b.dataset.tabbtn]));});
+    document.querySelectorAll("button,summary,a.chip,.mab a,a.lk2").forEach(fixBtn);
+  }
+  let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;run();});};
+  addEventListener("DOMContentLoaded",()=>{run();new MutationObserver(go).observe(document.body,{childList:true,subtree:true});});
+})();
+</script>
+<script src="echarts.min.js" defer></script>
 <script src="firebase-config.js"></script>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -467,7 +498,7 @@ input[type=checkbox]{width:1.3rem;height:1.3rem;min-height:0}
   <div class="tile t3"><div class="lab">Days with Dr. Madhupriya</div><div class="num" id="n3"></div><div class="bars" id="b3"></div></div>
     </div>
   <div class="card dayc">
-    <h2 id="dayT"></h2>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap"><h2 id="dayT" style="margin:0"></h2><button type="button" class="chip wa" id="waDay" title="Send this day's plan on WhatsApp">📲 WhatsApp</button></div>
     <div class="hint" id="dayS"></div>
     <div id="dayL"></div>
   </div>
@@ -479,6 +510,8 @@ input[type=checkbox]{width:1.3rem;height:1.3rem;min-height:0}
   </div>
   </div>
 </section>
+<section class="card ins" data-tab="overview"><div class="insh"><h2 style="margin:0">Insights</h2><span class="hint">Live from the shared plan and patient tracker</span></div>
+  <div class="insg"><div class="chb"><h4>Activities by month</h4><div id="chMonth" class="ch"></div></div><div class="chb"><h4>Activity mix</h4><div id="chType" class="ch"></div></div><div class="chb"><h4>AIC OPD status</h4><div id="chAic" class="ch"></div></div><div class="chb"><h4>Patients: OP → IP</h4><div id="chFun" class="ch"></div></div></div></section>
 
 
 <section class="card flowsec" data-tab="flow">
@@ -486,7 +519,7 @@ input[type=checkbox]{width:1.3rem;height:1.3rem;min-height:0}
   <div class="hint" style="margin:.1rem 0 .4rem">Every activity travels left to right: planned → confirmed → done. <span id="flowWho"></span></div>
 
   <div class="fstats" id="flowStats"></div>
-  <div class="fact"><div class="facth"><h3>Needs action</h3><span class="hint" id="factN"></span></div><div id="flowAct"></div></div>
+  <div class="fact"><div class="facth"><h3>Needs action</h3><span class="hint" id="factN"></span><span style="flex:1"></span><button type="button" class="chip wa" id="waBrief" title="Send today's briefing on WhatsApp">📲 Share briefing</button></div><div id="flowAct"></div></div>
   <div class="flow-w"><div class="fwrap"><div id="flowSvg"></div><div id="botStage" aria-hidden="true"></div></div></div>
   <div class="croom"><div class="croomh"><h3>Helpers on duty</h3><span>Live watchers built into the app · tap a helper to see its list</span><span style="flex:1"></span><button type="button" class="rbtn" id="roamB" aria-pressed="true">🤖 Bot patrol: On</button></div><div class="fbots" id="flowBots"></div>
   <div class="bchat"><div class="bchath">💬 Bot chat <span>– the helpers check each other's work, live from the plan</span></div><div id="botChat"></div></div></div>
@@ -715,6 +748,47 @@ function snap(){
   <div class="lines">${locs.length?`<strong>AIC OPDs:</strong> ${locs.map(esc).join(", ")} · `:""}<strong>By owner:</strong> ${Object.entries(own).map(([o,n])=>`${esc(o)} ${n}`).join(" · ")}</div>`;
 }
 let pf={m:"all",o:"all",t:"all",s:"all"},ps={k:"date",d:1};
+/* one-tap WhatsApp: opens WhatsApp with the text ready; you pick Deepan / Dr. Madhupriya and press Send */
+const waOpen=t=>{const a=document.createElement("a");a.href="https://wa.me/?text="+encodeURIComponent(t);a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove();};
+const waLine=e=>`• ${e.slot?e.slot+" – ":""}${e.act}${e.loc?" @ "+String(e.loc).replace(/\s*\(.*\)/,""):""}${e.st&&e.st!=="Planned"?" ("+e.st+")":""}`;
+const waApp="\nCalendar: https://hemakumard.github.io/Dr.-Madhupriya---Visit---Calendar/";
+function waDayText(d){const L=list().filter(e=>e.date===d).sort((a,b)=>String(a.slot||"").localeCompare(String(b.slot||"")));
+  return `*Plan for ${fmt(d)}* – Dr. R.G.S. Madhupriya\n${L.length?L.map(waLine).join("\n"):"No visits planned."}${waApp}`;}
+function waBriefText(){const t=todayS(),tm=new Date(Date.now()+864e5),tmS=`${tm.getFullYear()}-${String(tm.getMonth()+1).padStart(2,"0")}-${String(tm.getDate()).padStart(2,"0")}`,all=list().filter(e=>e.type!=="Blocked");
+  const T=all.filter(e=>e.date===t),M=all.filter(e=>e.date===tmS),od=all.filter(e=>e.date<t&&e.st!=="Done"),aw=all.filter(e=>e.st==="Awaiting AIC"&&e.date>=t).sort((a,b)=>a.date.localeCompare(b.date));
+  const dd=s=>Math.round((new Date(s+"T00:00:00")-new Date(t+"T00:00:00"))/864e5),pd=window.__ptDue?window.__ptDue().length:0,fp=window.__mailPend?window.__mailPend().length:0;
+  return [`*Good morning! Briefing – ${fmt(t)}*`,`*Today:* ${T.length?"\n"+T.map(waLine).join("\n"):"no visits"}`,`*Tomorrow:* ${M.length?"\n"+M.map(waLine).join("\n"):"no visits"}`,
+    od.length?`⚠ Overdue: ${od.length}`:"",aw.length?`AIC awaiting confirmation: ${aw.length} (next ${fmt(aw[0].date)} – ${String(aw[0].loc||aw[0].act).replace(/\s*\(.*\)/,"")}, ${dd(aw[0].date)} day${dd(aw[0].date)===1?"":"s"})`:"",
+    pd?`Patients to follow up: ${pd}`:"",fp?`Mail files to save: ${fp}`:""].filter(Boolean).join("\n")+waApp;}
+document.addEventListener("click",ev=>{if(ev.target.closest("#waDay")){waOpen(waDayText(st.sel||todayS()));}else if(ev.target.closest("#waBrief")){waOpen(waBriefText());}});
+/* Insights charts – Apache ECharts (Apache-2.0), loaded from the app's own echarts.min.js */
+(()=>{const G={b:"#4285F4",r:"#EA4335",y:"#FBBC05",g:"#34A853",t:"#0b7f95",p:"#a142f4",o:"#fa7b17",gr:"#9aa0a6"},F="Calibri, Carlito, 'Segoe UI', sans-serif",ch={};
+  const mk=id=>{const el=document.getElementById(id);if(!el||!window.echarts)return null;if(!ch[id]){ch[id]=echarts.init(el,null,{renderer:"svg"});new ResizeObserver(()=>ch[id].resize()).observe(el);}return ch[id];};
+  const base={textStyle:{fontFamily:F},animationDuration:900,animationEasing:"cubicOut"};
+  window.__ins=()=>{if(!window.echarts)return;const L=(typeof D!=="undefined"?D:[]).filter(e=>e.type!=="Blocked"),t=todayS();
+    const mons=[...new Set(L.map(e=>String(e.date).slice(0,7)))].sort(),mn=k=>new Date(k+"-01T00:00:00").toLocaleDateString("en-GB",{month:"short",year:"2-digit"});
+    const cnt=(k,f)=>L.filter(e=>String(e.date).startsWith(k)&&f(e)).length;
+    const S=[["Done",G.g,e=>e.st==="Done"],["Confirmed",G.b,e=>e.st==="Confirmed"],["Awaiting AIC",G.r,e=>e.st==="Awaiting AIC"],["Planned / tentative",G.y,e=>!["Done","Confirmed","Awaiting AIC"].includes(e.st)]];
+    const c1=mk("chMonth");c1&&c1.setOption({...base,color:S.map(x=>x[1]),tooltip:{trigger:"axis",axisPointer:{type:"shadow"}},legend:{bottom:0,itemWidth:10,itemHeight:10,textStyle:{fontSize:11}},grid:{left:28,right:8,top:14,bottom:46},
+      xAxis:{type:"category",data:mons.map(mn),axisTick:{show:false}},yAxis:{type:"value",minInterval:1,splitLine:{lineStyle:{color:"#eef1f5"}}},
+      series:S.map(([n,,f])=>({name:n,type:"bar",stack:"a",barWidth:"46%",itemStyle:{borderRadius:[3,3,0,0]},emphasis:{focus:"series"},data:mons.map(k=>cnt(k,f))}))},true);
+    const ty={};L.forEach(e=>ty[e.type]=(ty[e.type]||0)+1);const TC={"Field Visit":G.t,"AIC Visit":G.b,"CME / Talk":G.o,"One-on-One Meet":G.p,"Hospital Session":G.g};
+    const c2=mk("chType");c2&&c2.setOption({...base,tooltip:{trigger:"item",formatter:"{b}: {c} ({d}%)"},legend:{bottom:0,itemWidth:10,itemHeight:10,textStyle:{fontSize:11}},
+      series:[{type:"pie",radius:["46%","72%"],center:["50%","42%"],itemStyle:{borderColor:"#fff",borderWidth:2,borderRadius:6},label:{show:true,formatter:"{c}",fontWeight:700},
+        data:Object.entries(ty).map(([n,v])=>({name:n,value:v,itemStyle:{color:TC[n]||G.gr}}))}],graphic:[{type:"text",left:"center",top:"36%",style:{text:String(L.length),fontSize:22,fontWeight:700,fill:"#1d2b44",fontFamily:F}}]},true);
+    const A=L.filter(e=>e.type==="AIC Visit"),as=[["Awaiting AIC",G.r],["Tentative",G.y],["Confirmed",G.b],["Done",G.g]];
+    const c3=mk("chAic");c3&&c3.setOption({...base,tooltip:{trigger:"item",formatter:"{b}: {c}"},legend:{bottom:0,itemWidth:10,itemHeight:10,textStyle:{fontSize:11}},
+      series:[{type:"pie",radius:["46%","72%"],center:["50%","42%"],startAngle:90,itemStyle:{borderColor:"#fff",borderWidth:2,borderRadius:6},label:{show:true,formatter:"{c}",fontWeight:700},
+        data:as.map(([n,c])=>({name:n,value:A.filter(e=>e.st===n).length,itemStyle:{color:c}})).filter(x=>x.value)}],graphic:[{type:"text",left:"center",top:"33%",style:{text:A.length+"\nAIC dates",fontSize:13,fontWeight:700,fill:"#1d2b44",fontFamily:F,textAlign:"center"}}]},true);
+    const P=window.__pts||[],rev=P.reduce((s,p)=>s+(+p.opAmt||0)+(p.ips||[]).reduce((u,i)=>u+(+i.amt||0),0),0);
+    const fun=[["OP requests",P.length,G.y],["OP done",P.filter(p=>p.opDate).length,G.b],["Admitted (IP)",P.filter(p=>(p.ips||[]).length).length,G.p],["Discharged & billed",P.filter(p=>(p.ips||[]).some(i=>i.dod&&(i.bill||i.amt))).length,G.g]];
+    const c4=mk("chFun");c4&&c4.setOption({...base,tooltip:{trigger:"item",formatter:"{b}: {c}"},
+      graphic:P.length?[{type:"text",right:6,bottom:4,style:{text:"₹"+rev.toLocaleString("en-IN")+" billed",fontSize:12,fontWeight:700,fill:G.g,fontFamily:F}}]:[{type:"text",left:"center",top:"middle",style:{text:window.__ptAdd?"No patients yet – add them from an AIC OPD":"Sign in to see patients",fontSize:12,fill:"#8b93a1",fontFamily:F}}],
+      series:P.length?[{type:"funnel",left:"6%",right:"6%",top:8,bottom:26,minSize:"18%",sort:"none",gap:3,label:{position:"inside",formatter:"{b}\n{c}",fontWeight:700,color:"#fff",fontSize:11},itemStyle:{borderColor:"#fff",borderWidth:1},
+        data:fun.map(([n,v,c])=>({name:n,value:v,itemStyle:{color:c}}))}]:[]},true);
+  };
+  addEventListener("load",()=>setTimeout(()=>window.__ins&&window.__ins(),300));
+})();
 const todayS=()=>{const t=new Date();return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`};
 const late=e=>e.type!=="Blocked"&&e.st!=="Done"&&e.date<todayS();
 const AN={"Blocked":"Holiday","Field Visit":"Field work","AIC Visit":"AIC","CME / Talk":"CME","One-on-One Meet":"One-on-One","Hospital Session":"Cradle session","Meeting":"Meeting"};
@@ -1036,7 +1110,7 @@ document.addEventListener("click",ev=>{const g=ev.target.closest("[data-flow]");
   pf={m:"all",o:"all",t:k==="field"?"Field Visit":k==="aic"?"AIC Visit":"CME / Talk",s:i==="2"?"done":"pending"};showTab("plan");plan();});
 
 function addedBtn(){const n=D.filter(e=>e.added).length,b=$("delAdded");b.hidden=!n;if(b.dataset.sure!=="1")b.textContent=`Delete added events (${n})`;}
-function all(){addedBtn();hdr();tiles();cal();snap();day();up();plan();stat();flowMap();agenda();aic();window.claude?.hot?.snapshot?.(()=>st);}
+function all(){setTimeout(()=>window.__ins&&window.__ins(),0);addedBtn();hdr();tiles();cal();snap();day();up();plan();stat();flowMap();agenda();aic();window.claude?.hot?.snapshot?.(()=>st);}
 
 /* editing */
 $("fType").innerHTML=Object.keys(C).map(t=>`<option>${t}</option>`).join("");
