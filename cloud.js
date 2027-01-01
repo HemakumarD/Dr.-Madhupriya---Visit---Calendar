@@ -53,7 +53,10 @@ header .tools .chip,header .tools summary.chip{min-height:2.4rem;display:inline-
 #impBar b{flex:1 1 16rem}
 .logs .lt2{width:100%;border-collapse:collapse;font-size:.84rem}
 .logs .lt2 th{position:sticky;top:0;background:var(--brand);color:#fff;text-align:start;padding:.4rem .5rem}
-.logs .lt2 td{padding:.35rem .5rem;border-top:1px solid var(--line);vertical-align:top}
+.logs .lt2 td{padding:.28rem .5rem;border-top:1px solid var(--line);vertical-align:middle;line-height:1.3}
+.logs .lt2{table-layout:fixed}.logs .lt2 th:nth-child(1){width:8.5rem}.logs .lt2 th:nth-child(2){width:9.5rem}.logs .lt2 th:nth-child(3){width:13rem}.logs .lt2 th:nth-child(5){width:6rem}
+.logs .lt2 td.lt{white-space:nowrap;color:var(--mute);font-variant-numeric:tabular-nums}.logs .lt2 tr.ld td{background:var(--chip);font-weight:800;font-size:.78rem;color:var(--brand);padding:.3rem .5rem;border-top:2px solid var(--line)}
+.logs .rst{font:inherit;font-size:.74rem;font-weight:700;padding:.1rem .6rem;border-radius:1rem;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}.logs .rst:hover{background:var(--chip)}
 .logs .lw{max-height:70vh;overflow:auto;border:1px solid var(--line);border-radius:.6rem;margin-top:.5rem}
 .logs .act{display:inline-block;padding:.05rem .5rem;border-radius:1rem;font-size:.74rem;font-weight:700;color:#fff;background:var(--gray)}
 .logs .act.open{background:var(--blue)}.logs .act.add{background:var(--teal)}.logs .act.edit{background:var(--gold);color:#1d1b2b}
@@ -569,13 +572,25 @@ function allLogs() {
   return [...logRows, ...bot].sort((a, b) => ms(b) - ms(a));
 }
 function drawLogs() {
-  const L = allLogs().filter(l => logFilter === "all" || (logFilter === "open" ? l.action === "open" : l.action !== "open"));
+  let L = allLogs().filter(l => logFilter === "all" || (logFilter === "open" ? l.action === "open" : l.action !== "open"));
   const tc = $("tc-logs"); if (tc) tc.textContent = logRows.filter(l => l.action !== "open").length;
-  $("logB").innerHTML = L.length ? L.map(l => `<tr><td style="white-space:nowrap">${esc(when(l))}</td><td>${esc(String(l.email || "").split("@")[0])}</td>
-    <td><span class="act ${esc(l.action)}">${esc(WHAT[l.action] || l.action)}</span></td>
+  const ms = l => l.t?.ms ?? (l.t?.toMillis ? l.t.toMillis() : (l.t?.toDate ? l.t.toDate().getTime() : Date.now()));
+  /* squeeze repeated "Opened app" by the same person within an hour into one row */
+  const G = [];
+  L.forEach(l => { const p = G[G.length - 1];
+    if (l.action === "open" && p && p.action === "open" && p.email === l.email && ms(p._first) - ms(l) < 3600e3) { p._n++; p._first = l; }
+    else G.push({ ...l, _n: 1, _first: l }); });
+  let day = "", rows = "";
+  G.forEach(l => {
+    const d = new Date(ms(l)), dk = d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+    if (dk !== day) { day = dk; rows += `<tr class="ld"><td colspan="5">${esc(dk)}</td></tr>`; }
+    const tm = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }), t0 = l._n > 1 ? new Date(ms(l._first)).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "";
+    rows += `<tr><td class="lt">${l._n > 1 ? esc(t0) + "–" : ""}${esc(tm)}</td><td>${esc(String(l.email || "").split("@")[0])}</td>
+    <td><span class="act ${esc(l.action)}">${esc(WHAT[l.action] || l.action)}${l._n > 1 ? " ×" + l._n : ""}</span></td>
     <td>${esc(l.title)}${l.date ? ` <span class="ch">· ${esc(l.date)}</span>` : ""}${l.changes ? `<div class="ch">${esc(l.changes)}</div>` : ""}</td>
-    <td>${["add", "edit", "delete", "done", "undone", "joint"].includes(l.action) && l.eventId ? `<button class="chip" data-restore="${esc(l._id)}">Restore</button>` : ""}</td></tr>`).join("")
-    : `<tr><td colspan="5">Nothing logged yet.</td></tr>`;
+    <td>${["add", "edit", "delete", "done", "undone", "joint"].includes(l.action) && l.eventId ? `<button class="rst" data-restore="${esc(l._id)}">Restore</button>` : ""}</td></tr>`;
+  });
+  $("logB").innerHTML = rows || `<tr><td colspan="5">Nothing logged yet.</td></tr>`;
 }
 async function restore(logId, btn) {
   const l = logRows.find(x => x._id === logId); if (!l) return;
