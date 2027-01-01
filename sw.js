@@ -1,6 +1,6 @@
 // Offline support: network first, fall back to the cached copy when offline.
-const CACHE = "acc-visits-v7";
-const SHELL = ["./", "index.html", "manifest.webmanifest", "cloud.js", "firebase-config.js", "icon-192.png", "icon-512.png", "echarts.min.js", "gsap.min.js", "south-india-map.js"];
+const CACHE = "acc-visits-v8";
+const SHELL = ["./", "index.html", "manifest.webmanifest", "cloud.js", "firebase-config.js", "icon-192.png", "icon-512.png", "echarts.min.js", "gsap.min.js"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))));
