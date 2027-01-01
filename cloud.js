@@ -347,6 +347,30 @@ function drawOnline() {
   }).join("");
 }
 
+/* ---------- morning-bot feed: a private summary the 8:30 AM bot can read without signing in ---------- */
+let feedKey = "", feedT = null, feedAt = "";
+function botFeedStart() {
+  unsubs.push(onSnapshot(doc(db, "config", "bot"), s => { feedKey = s.exists() ? String(s.data().feedKey || "") : ""; drawBotConn(); queueFeed(); }, () => {}));
+}
+function queueFeed() { if (!feedKey || !me || role === "viewer") return; clearTimeout(feedT); feedT = setTimeout(writeFeed, 4000); }
+async function writeFeed() {
+  if (!feedKey || !db || !me) return;
+  try {
+    const ev = [...last.values()].map(j => JSON.parse(j)).map(e => ({ id: String(e.id), date: e.date || "", act: e.act || "", loc: e.loc || "", st: e.st || "", type: e.type || "", own: e.own || "", dr: !!e.dr }));
+    const fp = attPending().map(m => ({ subject: m.subject || "", from: m.from || "", n: attList(m).length - attSaved(m) }));
+    const lm = mails.slice(0, 6).map(m => ({ at: m.at || "", from: m.from || "", subject: m.subject || "", status: m.status || "" }));
+    await setDoc(doc(db, "botfeed", feedKey), { t: serverTimestamp(), by: lc(me.email), events: JSON.stringify(ev), ptDue: (window.__ptDue ? window.__ptDue() : []).length, filesPending: JSON.stringify(fp), lastMails: JSON.stringify(lm) });
+    feedAt = new Date().toISOString(); drawBotConn();
+  } catch (e) {}
+}
+function drawBotConn() {
+  const b = $("botConn"); if (!b) return;
+  b.innerHTML = feedKey
+    ? `🤖 <b>Morning bot connected</b> – it reads a private summary of the plan at 8:30 AM on weekdays.${feedAt ? ` Summary updated ${esc(new Date(feedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }))}.` : ""}`
+    : `🤖 <b>Connect the morning bot:</b> paste the bot key here once <input id="bkIn" placeholder="fd_…" style="font:inherit;padding:.25rem .5rem;border:1px solid var(--line);border-radius:.5rem;min-width:14rem"> <button class="chip add" id="bkSave">Connect</button>`;
+  const sv = $("bkSave"); if (sv) sv.onclick = async () => { const v = $("bkIn").value.trim(); if (!/^fd_[\w-]{10,}$/.test(v)) return say("That doesn't look like the bot key."); try { await setDoc(doc(db, "config", "bot"), { feedKey: v }); say("Morning bot connected."); } catch (err) { say("Couldn't connect (" + (err.code || "error") + "). Check the key and the Firestore rules."); } };
+}
+
 /* ---------- shared plan sync ---------- */
 let me = null, role = null, ready = false, last = new Map(), unsubs = [], started = "";
 const FIELDS = ["id", "date", "slot", "act", "loc", "type", "own", "dr", "focus", "st", "added", "prevSt", "solo", "moved", "why", "leave"];
@@ -415,7 +439,7 @@ function start(user) {
 
   syncT0 = Date.now();
   unsubs.push(onSnapshot(collection(db, "events"), { includeMetadataChanges: true }, snap => {
-    setSync(snap.metadata.fromCache);
+    setSync(snap.metadata.fromCache); queueFeed();
     const arr = snap.docs.map(d => { const x = d.data(); return { ...x, id: x.id ?? (Number(d.id) || d.id) }; })
       .sort((a, b) => String(a.date).localeCompare(String(b.date)));
     last = new Map(arr.map(e => [String(e.id), canon(clean(e))]));
@@ -425,6 +449,7 @@ function start(user) {
   }, err => say("Couldn't load the plan: " + (err.code || err.message))));
 
   presenceStart(user);
+  botFeedStart();
   if (role === "admin") logsUI();
   filesUI();
   ptsUI();
@@ -485,8 +510,10 @@ function logsUI() {
   sec.innerHTML = `<h2>Access &amp; change log</h2>
     <div class="hint" style="margin:.1rem 0 0">Who opened the app and who changed what, newest first. Only you can see this. Restore puts an item back the way it was before that change.</div>
     <div class="lf"><button class="chip" data-lf="all" aria-pressed="true">Everything</button><button class="chip" data-lf="changes">Changes only</button><button class="chip" data-lf="open">Openings only</button><span style="flex:1"></span><button class="chip" id="logCsv">Download log (CSV)</button></div>
+    <div id="botConn" class="hint" style="margin:.2rem 0 .6rem;padding:.45rem .7rem;border-radius:.6rem;background:var(--chip)"></div>
     <div class="lw"><table class="lt2"><thead><tr><th>When</th><th>Who</th><th>What</th><th>Item</th><th></th></tr></thead><tbody id="logB"><tr><td colspan="5">Loading…</td></tr></tbody></table></div>`;
   (document.querySelector('[data-tab="aic"]') || document.querySelector(".note")).after(sec);
+  drawBotConn();
   sec.addEventListener("click", e => {
     const f = e.target.closest("[data-lf]");
     if (f) { logFilter = f.dataset.lf; sec.querySelectorAll("[data-lf]").forEach(x => x.setAttribute("aria-pressed", String(x === f))); drawLogs(); return; }
@@ -732,7 +759,7 @@ function ptsUI() {
   window.__ptAdd = pre => ptForm(null, pre || {});
   window.__ptOpen = id => { const p = pts.find(x => x.id === id); if (p) ptForm(p); };
   unsubs.push(onSnapshot(collection(db, "patients"), snap => {
-    pts = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.sn || 0) - (a.sn || 0));
+    pts = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.sn || 0) - (a.sn || 0)); queueFeed();
     window.__pts = pts;
     const m = {}; pts.forEach(p => { if (p.evId) m[p.evId] = (m[p.evId] || 0) + 1; }); window.__ptByEv = m;
     drawPts(); window.__all && window.__all();
@@ -1056,6 +1083,7 @@ const mRoam = (() => {
 })();
 function drawMail(keepSearch) {
   if (!$("fbMail")) return;
+  queueFeed();
   drawMailBot();
   const tc = $("tc-mail"), wk = new Date(Date.now() - 7 * 864e5).toISOString(); if (tc) tc.textContent = mails.filter(m => (m.at || "") >= wk).length || "";
   const n = k => mails.filter(m => k === "all" || m.dir === k).length;
